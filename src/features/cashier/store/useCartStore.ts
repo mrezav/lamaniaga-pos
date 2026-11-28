@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { CartItem } from "../types";
+import { toast } from "sonner";
 
 interface CartState {
     cart: CartItem[];
@@ -43,6 +44,8 @@ export const useCartStore = create<CartState>((set, get) => ({
                     ),
                 };
             }
+
+            toast.success(`${product.name} berhasil ditambahkan ke keranjang`);
 
             // Jika item baru pertama kali dimasukkan
             return { cart: [...state.cart, { ...product, quantity: 1 }] };
