@@ -1,3 +1,5 @@
+import { ReportDateRange, ReportPreset } from "@/features/report/types";
+
 // src/utils/date.ts
 export type DatePreset =
     | "today"
@@ -87,4 +89,103 @@ export function formatDate(
     if (!value) return "";
 
     return formatter.format(new Date(value));
+}
+
+// Mengubah objek Date menjadi string format YYYY-MM-DD berdasarkan kalender lokal runtime
+function formatLocalDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
+// Memecah string YYYY-MM-DD menjadi angka tahun, bulan, dan tanggal lalu membuat new Date(year, month - 1, day) di waktu lokal.
+function parseLocalDateOnly(dateStr: string): Date {
+    const [yearStr, monthStr, dayStr] = dateStr.split("-");
+    const year = Number(yearStr);
+    const month = Number(monthStr);
+    const day = Number(dayStr);
+    return new Date(year, month - 1, day);
+}
+
+// Menghasilkan objek ReportDateRange untuk pilihan cepat (today, 7d, 30d, this_month) berdasarkan tanggal acuan (secara default hari ini).
+export function getDateRangeByPreset(
+    preset: Exclude<ReportPreset, "custom">,
+    referenceDate: Date = new Date(),
+): ReportDateRange {
+    const end = new Date(
+        referenceDate.getFullYear(),
+        referenceDate.getMonth(),
+        referenceDate.getDate(),
+    );
+    const start = new Date(end);
+
+    switch (preset) {
+        case "today":
+            break;
+        case "7d":
+            start.setDate(end.getDate() - 6);
+            break;
+        case "30d":
+            start.setDate(end.getDate() - 29);
+            break;
+        case "this_month":
+            start.setDate(1);
+            break;
+    }
+
+    return {
+        preset,
+        from: formatLocalDate(start),
+        to: formatLocalDate(end),
+    };
+}
+
+// Mengubah dua string tanggal from dan to menjadi sepasang objek Date: startDate (00:00:00.000 di hari from) dan endDate (23:59:59.999 di hari to).
+export function toDateRangeBounds(
+    from: string,
+    to: string,
+): {
+    startDate: Date;
+    endDate: Date;
+} {
+    const parsedFrom = parseLocalDateOnly(from);
+    const parsedTo = parseLocalDateOnly(to);
+
+    const startDate = new Date(
+        parsedFrom.getFullYear(),
+        parsedFrom.getMonth(),
+        parsedFrom.getDate(),
+        0,
+        0,
+        0,
+        0,
+    );
+
+    const endDate = new Date(
+        parsedTo.getFullYear(),
+        parsedTo.getMonth(),
+        parsedTo.getDate(),
+        23,
+        59,
+        59,
+        999,
+    );
+
+    return { startDate, endDate };
+}
+
+export function toDateRangeIsoBounds(
+    from: string,
+    to: string,
+): {
+    startIso: string;
+    endIso: string;
+} {
+    const { startDate, endDate } = toDateRangeBounds(from, to);
+
+    return {
+        startIso: startDate.toISOString(),
+        endIso: endDate.toISOString(),
+    };
 }

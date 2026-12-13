@@ -16,6 +16,7 @@ import {
     ShoppingCart,
     ReceiptIcon,
     Menu,
+    ChartColumn,
 } from "lucide-react";
 import { ProfileRow, StoreMemberRow, StoreRow } from "@/db/schema";
 import { Button } from "@/components/ui/button";
@@ -78,6 +79,11 @@ export function StoreLayoutClient({
             name: "Transaksi",
             href: `/stores/${store.slug}/transactions`,
             icon: ReceiptIcon,
+        },
+        {
+            name: "Laporan",
+            href: `/stores/${store.slug}/reports`,
+            icon: ChartColumn,
         },
     ];
 
