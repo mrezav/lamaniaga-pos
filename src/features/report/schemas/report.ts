@@ -26,3 +26,15 @@ export const reportDateRangeSchema = z
     });
 
 export type ReportDateRangeInput = z.infer<typeof reportDateRangeSchema>;
+
+export const cashierReportInputSchema = z.object({
+    dateRange: z.object({
+        preset: z.enum(["today", "7d", "30d", "this_month", "custom"]),
+        from: z
+            .string()
+            .regex(dateOnlyRegex, "Format tanggal harus YYYY-MM-DD"),
+        to: z.string().regex(dateOnlyRegex, "Format tanggal harus YYYY-MM-DD"),
+    }),
+});
+
+export type CashierReportInput = z.infer<typeof cashierReportInputSchema>;

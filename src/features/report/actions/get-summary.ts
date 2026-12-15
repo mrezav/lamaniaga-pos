@@ -23,7 +23,7 @@ export async function getReportSummaryAction({
 }: GetReportSummaryInput): Promise<ActionResult<ReportSummaryData>> {
     try {
         const store = await getStoreBySlug(storeSlug);
-        await checkPermission(store.id, "product", UserAction.VIEW);
+        await checkPermission(store.id, "report", UserAction.VIEW);
 
         const parsedRange = reportDateRangeSchema.safeParse(dateRange);
         if (!parsedRange.success) {

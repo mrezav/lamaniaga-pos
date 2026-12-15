@@ -22,10 +22,13 @@ export function usePaymentMutation() {
             }
             return response.data;
         },
-        onSuccess: (res) => {
+        onSuccess: (res, variables) => {
             toast.success("Pembayaran berhasil");
             queryClient.invalidateQueries({
                 queryKey: ["transaction", res?.transactionId],
+            });
+            queryClient.invalidateQueries({
+                queryKey: ["report", variables.storeSlug],
             });
         },
         onError: (err) => {

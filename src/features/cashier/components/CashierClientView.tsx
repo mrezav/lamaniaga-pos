@@ -264,7 +264,7 @@ export default function CashierClientView({ storeSlug }: Props) {
                         </div>
                         <Button
                             size="lg"
-                            className="w-full font-bold"
+                            className="w-full font-bold cursor-pointer"
                             disabled={cart.length === 0}
                             onClick={() => {
                                 console.log(document.activeElement);

@@ -94,8 +94,19 @@ export function PaymentModal({
         setSheetOpen(false);
     };
 
+    function handleOpenChange(open: boolean) {
+        if (!open) {
+            handlePaymentStatus("cash");
+        }
+        onOpenChange(open);
+    }
+
+    function handlePass() {
+        setCashAmount(subTotal);
+    }
+
     return (
-        <Dialog open={isOpen} onOpenChange={onOpenChange}>
+        <Dialog open={isOpen} onOpenChange={handleOpenChange}>
             <DialogContent className="sm:max-w-md rounded-xl p-6">
                 <DialogHeader>
                     <DialogTitle className="text-center text-muted-foreground font-medium text-sm uppercase tracking-wider">
@@ -115,10 +126,10 @@ export function PaymentModal({
 
                 <div className="space-y-2">
                     <Label className="text-xs font-semibold text-muted-foreground">
-                        Status Pembayaran
+                        Status Pembayaran {paymentStatus}
                     </Label>
                     <Tabs
-                        defaultValue="cash"
+                        defaultValue={paymentStatus}
                         onValueChange={(val) =>
                             handlePaymentStatus(val as "cash" | "credit")
                         }
@@ -145,12 +156,22 @@ export function PaymentModal({
                     {paymentStatus === "cash" ? (
                         <div className="space-y-3">
                             <div className="space-y-1.5">
-                                <Label
-                                    htmlFor="cash-input"
-                                    className="text-xs font-medium"
-                                >
-                                    Uang yang Diterima
-                                </Label>
+                                <div className="flex justify-between">
+                                    <Label
+                                        htmlFor="cash-input"
+                                        className="text-xs font-medium"
+                                    >
+                                        Uang yang Diterima
+                                    </Label>
+                                    <Button
+                                        className="cursor-pointer"
+                                        size="xs"
+                                        variant="secondary"
+                                        onClick={handlePass}
+                                    >
+                                        Uang pas
+                                    </Button>
+                                </div>
                                 <Input
                                     id="cash-input"
                                     type="number"
@@ -218,7 +239,7 @@ export function PaymentModal({
                 <Button
                     disabled={isPending}
                     size="lg"
-                    className={`w-full font-bold text-base py-5 rounded-xl transition-all ${
+                    className={`w-full font-bold text-base py-5 rounded-xl transition-all cursor-pointer ${
                         paymentStatus === "credit"
                             ? "bg-amber-600 hover:bg-amber-700 text-white"
                             : "bg-primary hover:opacity-90"

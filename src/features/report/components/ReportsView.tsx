@@ -5,6 +5,11 @@ import { getDateRangeByPreset } from "@/utils/date";
 import type { ReportDateRange, ReportPreset } from "../types";
 import { ReportFilterBar } from "./ReportFilterBar";
 import { SummaryCard } from "./SummaryCard";
+import { CashierSection } from "./CashierSection";
+import { CategorySection } from "./CategorySection";
+import { TopProductChart } from "./TopProductChart";
+import { ChartTrendIncome } from "./ChartTrendIncome";
+import { ChartPayment } from "./ChartPayment";
 
 interface ReportsViewProps {
     storeSlug: string;
@@ -65,8 +70,19 @@ export function ReportsView({ storeSlug }: ReportsViewProps) {
 
                 {/* Teruskan dateRange ke masing-masing section */}
                 <SummaryCard storeSlug={storeSlug} dateRange={dateRange} />
-                {/* <ReportCashierAndCategorySection storeSlug={storeSlug} dateRange={dateRange} /> */}
-                {/* <ChartProdukTerlaris storeSlug={storeSlug} dateRange={dateRange} /> */}
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <CashierSection
+                        storeSlug={storeSlug}
+                        dateRange={dateRange}
+                    />
+                    <CategorySection
+                        storeSlug={storeSlug}
+                        dateRange={dateRange}
+                    />
+                </div>
+                <TopProductChart storeSlug={storeSlug} dateRange={dateRange} />
+                <ChartTrendIncome storeSlug={storeSlug} dateRange={dateRange} />
+                <ChartPayment storeSlug={storeSlug} dateRange={dateRange} />
             </div>
         </div>
     );
