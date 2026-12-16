@@ -29,6 +29,12 @@ export const PERMISSIONS = {
         delete: ["owner", "manager"],
         view: ["owner", "manager", "cashier"],
     },
+    report: {
+        create: ["owner", "manager"],
+        edit: ["owner", "manager"],
+        delete: ["owner", "manager"],
+        view: ["owner", "manager", "cashier"],
+    },
     transaction: {
         create: ["owner", "manager", "cashier"],
         edit: ["owner", "manager", "cashier"],

@@ -111,6 +111,10 @@ export const transactions = pgTable(
         ),
 
         index("transactions_user_id_idx").on(table.userId),
+        index("transactions_store_id_created_at_idx").on(
+            table.storeId,
+            table.createdAt,
+        ),
     ],
 );
 

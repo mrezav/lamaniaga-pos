@@ -88,15 +88,24 @@ export async function createCheckoutInvoice(
         await tx.insert(transactionItems).values(itemsWithTxId);
 
         // STEP 3: Insert rekam pembayaran awal ke `transaction_payments` jika ada uang yang dibayarkan
-        if (input.amountPaid > 0) {
-            await tx.insert(transactionPayments).values({
-                transactionId: newTransaction.id,
-                amountPaid: input.amountPaid.toString(),
-                paymentMethod: input.paymentMethod,
-                note: input.isInstallment
-                    ? `Pembayaran cicilan awal sebesar Rp ${input.amountPaid.toLocaleString("id-ID")}`
-                    : "Pembayaran lunas di kasir",
-            });
+        if (input.isInstallment) {
+            if (input.amountPaid > 0) {
+                await tx.insert(transactionPayments).values({
+                    transactionId: newTransaction.id,
+                    amountPaid: input.amountPaid.toString(),
+                    paymentMethod: input.paymentMethod,
+                    note: `Pembayaran cicilan awal sebesar Rp ${input.amountPaid.toLocaleString("id-ID")}`,
+                });
+            }
+        } else {
+            if (input.totalAmount > 0) {
+                await tx.insert(transactionPayments).values({
+                    transactionId: newTransaction.id,
+                    amountPaid: input.totalAmount.toString(), // Pembayaran lunas mengambil total amount dari tx
+                    paymentMethod: input.paymentMethod,
+                    note: "Pembayaran lunas di kasir",
+                });
+            }
         }
 
         return {
