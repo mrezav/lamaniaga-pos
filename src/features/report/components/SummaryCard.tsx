@@ -13,12 +13,7 @@ interface SummaryCardProps {
     dateRange: ReportDateRange;
 }
 
-type MetricCardId =
-    | "omzet"
-    | "cashin"
-    | "transaction"
-    | "average"
-    | "productsold";
+type MetricCardId = "omzet" | "cashin" | "transaction" | "productsold";
 
 interface MetricCardConfig {
     id: MetricCardId;
@@ -55,25 +50,26 @@ const METRIC_CARD_CONFIGS: MetricCardConfig[] = [
             "bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300",
         icon: HandCoins,
     },
+    // {
+    //     id: "average",
+    //     label: "Rata-rata Transaksi",
+
+    //     heroTileClass:
+    //         "bg-teal-600 text-white shadow-sm shadow-teal-600/25 dark:bg-teal-500 dark:text-slate-950",
+    //     activeBorderClass: "border-teal-500 bg-teal-500/[0.04]",
+    //     tagClass:
+    //         "bg-teal-500/10 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300",
+    //     icon: Coins,
+    // },
     {
         id: "transaction",
         label: "Jumlah Transaksi",
         heroTileClass:
-            "bg-teal-600 text-white shadow-sm shadow-teal-600/25 dark:bg-teal-500 dark:text-slate-950",
-        activeBorderClass: "border-teal-500 bg-teal-500/[0.04]",
-        tagClass:
-            "bg-teal-500/10 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300",
-        icon: ShoppingBag,
-    },
-    {
-        id: "average",
-        label: "Rata-rata Transaksi",
-        heroTileClass:
-            "bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/25 dark:bg-amber-400",
+            "bg-amber-500 text-white shadow-sm shadow-amber-600/25 dark:bg-fuchsia-500 dark:text-slate-950",
         activeBorderClass: "border-amber-500 bg-amber-500/[0.04]",
         tagClass:
             "bg-amber-500/15 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300",
-        icon: Coins,
+        icon: ShoppingBag,
     },
     {
         id: "productsold",
@@ -97,29 +93,31 @@ function mapSummaryToCards(data?: ReportSummaryData): MetricCardItem[] {
                 ? `Rp ${formatCurrency(String(data.totalRevenue), "id-ID")}`
                 : "—",
             subValue: data
-                ? `Total Pembayaran Transaksi`
-                : "Memuat rincian pembayaran...",
+                ? `Total Nominal Transaksi`
+                : "Memuat rincian transaksi...",
         },
         cashin: {
             value: data
                 ? `Rp ${formatCurrency(String(data.totalCashIn), "id-ID")}`
                 : "—",
-            subValue: "Pembayaran & cicilan diterima",
+            subValue: data
+                ? `Nota baru Rp ${formatCurrency(String(data.cashInFromCurrentRange), "id-ID")} ·  lama Rp ${formatCurrency(String(data.cashInFromPreviousRange), "id-ID")}`
+                : "Memuat rincian uang masuk...",
         },
         transaction: {
             value: data
                 ? `${formatCurrency(String(data.totalTransactionsCount), "id-ID")} Transaksi`
                 : "—",
             subValue: data
-                ? `${data.cashTransactionsCount} tunai · ${data.installmentTransactionsCount} cicilan`
+                ? `${data.cashTransactionsCount} Tunai · ${data.installmentTransactionsCount} Cicilan`
                 : "Memuat jumlah transaksi...",
         },
-        average: {
-            value: data
-                ? `Rp ${formatCurrency(String(data.averageTransactionAmount), "id-ID")}`
-                : "—",
-            subValue: "Nilai Rata-rata / Transaksi",
-        },
+        // average: {
+        //     value: data
+        //         ? `Rp ${formatCurrency(String(data.averageTransactionAmount), "id-ID")}`
+        //         : "—",
+        //     subValue: "Nilai Rata-rata / Transaksi",
+        // },
         productsold: {
             value: data ? `${String(data.totalProductsSold)} Produk` : "—",
             subValue: "Jumlah Produk Terjual",
@@ -164,7 +162,7 @@ export function SummaryCard({ storeSlug, dateRange }: SummaryCardProps) {
         <section
             aria-label={`Ringkasan Transaksi - ${storeSlug}`}
             data-store-slug={storeSlug}
-            className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-5"
+            className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4"
         >
             {cards.map((card) => {
                 const Icon = card.icon;

@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/chart";
 import { useTopProductsReport } from "@/features/report/hooks/use-top-product";
 import type { ReportDateRange, TopProductRow } from "@/features/report/types";
-import { formatIDR } from "@/utils";
+import { formatDate, formatIDR, formatters } from "@/utils";
 
 export interface ChartProdukTerlarisProps {
     storeSlug: string;
@@ -71,10 +71,13 @@ export function TopProductChart({
                     <CardTitle className="text-base font-semibold">
                         10 Produk Terlaris
                     </CardTitle>
-                    {/* <CardDescription>
-                        Periode {dateRange.from} s/d {dateRange.to} · Urutan
-                        berdasarkan jumlah terjual (pcs).
-                    </CardDescription> */}
+                    <CardDescription>
+                        <p className="text-xs font-bold italic">
+                            Periode:{" "}
+                            {formatDate(dateRange.from, formatters.date)} s/d{" "}
+                            {formatDate(dateRange.to, formatters.date)}
+                        </p>
+                    </CardDescription>
                 </div>
 
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">

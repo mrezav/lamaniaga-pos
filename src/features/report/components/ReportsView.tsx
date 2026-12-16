@@ -7,9 +7,8 @@ import { ReportFilterBar } from "./ReportFilterBar";
 import { SummaryCard } from "./SummaryCard";
 import { CashierSection } from "./CashierSection";
 import { CategorySection } from "./CategorySection";
-import { TopProductChart } from "./TopProductChart";
+import { TopProductChart } from "./ChartTopProduct";
 import { ChartTrendIncome } from "./ChartTrendIncome";
-import { ChartPayment } from "./ChartPayment";
 
 interface ReportsViewProps {
     storeSlug: string;
@@ -82,7 +81,7 @@ export function ReportsView({ storeSlug }: ReportsViewProps) {
                 </div>
                 <TopProductChart storeSlug={storeSlug} dateRange={dateRange} />
                 <ChartTrendIncome storeSlug={storeSlug} dateRange={dateRange} />
-                <ChartPayment storeSlug={storeSlug} dateRange={dateRange} />
+                {/* <ChartPayment storeSlug={storeSlug} dateRange={dateRange} /> */}
             </div>
         </div>
     );

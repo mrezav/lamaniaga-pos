@@ -8,6 +8,8 @@ export interface ReportDateRange {
 export interface ReportSummaryData {
     totalRevenue: number;
     totalCashIn: number;
+    cashInFromCurrentRange: number;
+    cashInFromPreviousRange: number;
     cashTransactionsCount: number;
     installmentTransactionsCount: number;
     totalTransactionsCount: number;
@@ -40,4 +42,10 @@ export interface TopProductRow {
     productName: string;
     pcsSold: number;
     grossRevenue: number;
+}
+
+export interface RevenueTrendPoint {
+    date: string; // YYYY-MM-DD
+    grossRevenue: number;
+    transactionCount: number;
 }

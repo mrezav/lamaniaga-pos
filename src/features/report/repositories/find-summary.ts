@@ -52,6 +52,17 @@ export async function findReportSummaryByStoreAndRange({
             totalCashIn: sql<number>`
         coalesce(sum(${transactionPayments.amountPaid}), 0)::numeric
       `,
+            cashInFromCurrentRange: sql<number>`
+  coalesce(sum(${transactionPayments.amountPaid}) filter (
+    where ${transactions.createdAt} >= ${startIso}
+      and ${transactions.createdAt} <= ${endIso}
+  ), 0)::numeric
+`,
+            cashInFromPreviousRange: sql<number>`
+  coalesce(sum(${transactionPayments.amountPaid}) filter (
+    where ${transactions.createdAt} < ${startIso}
+  ), 0)::numeric
+`,
         })
         .from(transactionPayments)
         .innerJoin(
@@ -82,6 +93,12 @@ export async function findReportSummaryByStoreAndRange({
 
     const totalRevenue = Number(txStats?.totalRevenue ?? 0);
     const totalCashIn = Number(paymentStats?.totalCashIn ?? 0);
+    const cashInFromCurrentRange = Number(
+        paymentStats?.cashInFromCurrentRange ?? 0,
+    );
+    const cashInFromPreviousRange = Number(
+        paymentStats?.cashInFromPreviousRange ?? 0,
+    );
     const totalTransactionsCount = Number(txStats?.totalTransactionsCount ?? 0);
     const installmentTransactionsCount = Number(
         txStats?.installmentTransactionsCount ?? 0,
@@ -97,6 +114,8 @@ export async function findReportSummaryByStoreAndRange({
     return {
         totalRevenue,
         totalCashIn,
+        cashInFromCurrentRange,
+        cashInFromPreviousRange,
         cashTransactionsCount,
         installmentTransactionsCount,
         totalTransactionsCount,
