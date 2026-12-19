@@ -64,6 +64,7 @@ export function generateInvoiceId(counter?: number): string {
 }
 
 import { customAlphabet } from "nanoid";
+import { checkExistingJoinCode } from "@/features/store/repositories";
 
 export function generateSku(productName: string, productMerk: string): string {
     // Ambil 3-4 karakter pertama, hapus spasi/karakter spesial, jadikan uppercase
@@ -82,3 +83,25 @@ export function generateSku(productName: string, productMerk: string): string {
 
     return `${cleanProduct}-${cleanMerk}-${randomStr}`;
 }
+
+export const generateJoinStoreCode = async () => {
+    let joinCode = "";
+    let isUnique = false;
+    let attempts = 0;
+
+    // Ensure the generated code is unique in the stores table
+    while (!isUnique && attempts < 10) {
+        joinCode = generateRandomCode();
+        const existing = await checkExistingJoinCode(joinCode);
+
+        if (!existing) {
+            isUnique = true;
+        }
+        attempts++;
+    }
+
+    if (!isUnique) {
+        throw new Error("Gagal membuat kode unik. Silakan coba lagi.");
+    }
+    return joinCode;
+};

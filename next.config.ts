@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-    /* config Next.js */
+    allowedDevOrigins: ["127.0.0.1"],
     turbopack: {},
     images: {
         remotePatterns: [
@@ -13,10 +13,11 @@ const nextConfig: NextConfig = {
             },
         ],
     },
-};
-
-module.exports = {
-    allowedDevOrigins: ["127.0.0.1"],
+    experimental: {
+        serverActions: {
+            bodySizeLimit: "12mb",
+        },
+    },
 };
 
 export default nextConfig;

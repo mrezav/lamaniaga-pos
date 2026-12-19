@@ -5,9 +5,8 @@ import { findUserStores } from "../repositories";
 
 export async function getUserStoresActions() {
     const user = await verifyAuth();
-    const storeId = user.id;
     try {
-        const userStoreList = await findUserStores(storeId);
+        const userStoreList = await findUserStores(user.id);
         return { success: true, data: userStoreList };
     } catch (error) {
         return {

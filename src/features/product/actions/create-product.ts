@@ -59,11 +59,11 @@ export async function createProductAction(
         }
 
         // Proses Upload Image
-        const imageUrl = await uploadFile(
-            rawData.imageFile,
-            storeSlug,
-            "products",
-        );
+        const imageUrl = await uploadFile({
+            file: rawData.imageFile,
+            folderPath: `stores/${storeSlug}/products`,
+            filePrefix: "product",
+        });
 
         const data = validation.data;
         const productSlug = await generateProductSlug(data.name, store.id);

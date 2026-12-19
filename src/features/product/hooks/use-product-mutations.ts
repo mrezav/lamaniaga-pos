@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { createProductAction } from "@/features/product/actions/create-product";
-import { updateproductAction } from "../actions/update-product";
+import { updateProductAction } from "../actions/update-product";
 import { deleteProductAction } from "../actions";
 
 export const useProductMutations = (storeSlug: string) => {
@@ -17,7 +17,9 @@ export const useProductMutations = (storeSlug: string) => {
             // error validasi akan tetap di return
             return response;
         },
-        onSuccess: () => {
+        onSuccess: (response) => {
+            if (!response.success) return;
+
             toast.success("Produk berhasil dibuat");
             queryClient.invalidateQueries({
                 queryKey: ["products", storeSlug],
@@ -31,17 +33,23 @@ export const useProductMutations = (storeSlug: string) => {
     // 2. Mutation untuk Update
     const updateMutation = useMutation({
         mutationFn: async (formData: FormData) => {
-            /* API call */
-            const response = await updateproductAction(formData, storeSlug);
+            const response = await updateProductAction(formData, storeSlug);
             if (!response.success && response.error) {
                 throw new Error(response.error);
             }
             return response;
         },
-        onSuccess: () =>
+        onSuccess: (response) => {
+            if (!response.success) return;
+
+            toast.success("Produk berhasil diperbarui");
             queryClient.invalidateQueries({
                 queryKey: ["products", storeSlug],
-            }),
+            });
+        },
+        onError: (error: Error) => {
+            toast.error(error.message);
+        },
     });
 
     // 3. Mutation untuk Delete

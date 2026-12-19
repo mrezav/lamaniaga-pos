@@ -18,8 +18,8 @@ export default async function CreateStorePage() {
     return (
         <div className="min-h-screen bg-slate-50 flex flex-col">
             <OnboardingHeader />
-            <main className="flex-1 py-12 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
-                <div className="w-full max-w-4xl space-y-6">
+            <main className="flex-1 py-12 px-4 sm:px-6 flex items-center justify-center">
+                <div className="w-full max-w-6xl space-y-6">
                     {/* Navigation back link */}
                     <div className="flex items-center">
                         <Link
@@ -56,7 +56,7 @@ export default async function CreateStorePage() {
 
                         {/* Form Content body */}
                         <div className="p-8">
-                            <StoreForm userId={user.id} />
+                            <StoreForm />
                         </div>
                     </div>
                 </div>

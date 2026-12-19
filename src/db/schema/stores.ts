@@ -36,7 +36,7 @@ export const stores = pgTable(
         deletedAt: timestamp("deleted_at", {
             withTimezone: true,
             mode: "string",
-        }).defaultNow(),
+        }),
         modifiedBy: uuid("modified_by").references(() => users.id, {
             onDelete: "set null",
         }),

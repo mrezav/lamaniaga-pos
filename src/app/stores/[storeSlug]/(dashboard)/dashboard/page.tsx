@@ -13,6 +13,8 @@ import {
     ReceiptIcon,
     UsersRound,
     Store,
+    ArrowLeftRight,
+    ChartColumn,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -68,17 +70,25 @@ export default async function StoreDashboardPage({
             hoverColor: "group-hover:bg-emerald-600 group-hover:text-white",
         },
         {
-            name: "Kelola Toko",
-            description: "Ganti atau buat toko baru",
-            href: (slug: string) => `/stores`,
-            icon: Store,
+            name: "Laporan",
+            description: "Analisa seluruh transaksi",
+            href: (slug: string) => `/stores/${slug}/reports`,
+            icon: ChartColumn,
             color: "bg-blue-50 text-blue-600 border-blue-100/70",
             hoverColor: "group-hover:bg-blue-600 group-hover:text-white",
         },
         {
-            name: "Pengaturan Toko",
-            description: "Sesuaikan profil toko, kurir, dan metode pembayaran.",
+            name: "Ganti Toko",
+            description: "Buat baru atau bergabung ke toko lain",
             href: (slug: string) => `/stores`,
+            icon: ArrowLeftRight,
+            color: "bg-fuchsia-50 text-fuchsia-600 border-fuchsia-200/70",
+            hoverColor: "group-hover:bg-fuchsia-800 group-hover:text-white",
+        },
+        {
+            name: "Pengaturan Toko",
+            description: "Sesuaikan profil dan kebijakan Toko",
+            href: (slug: string) => `/stores/${slug}/settings`,
             icon: Settings,
             color: "bg-slate-50 text-slate-600 border-slate-200/70",
             hoverColor: "group-hover:bg-slate-800 group-hover:text-white",
