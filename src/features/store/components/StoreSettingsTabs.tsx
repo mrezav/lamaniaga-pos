@@ -15,9 +15,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { StoreProfileTab } from "./StoreProfileTab";
 import { StoreInvoiceTaxTab } from "./StoreInvoiceTaxTab";
-import { StorePosRulesTab } from "./StorePosRulesTab";
 import type { StoreAndSettings } from "../types/store-settings";
 import { useStoreSettings } from "../hooks/use-store-settings";
+import { StoreRulesTab } from "./StoreRulesTab";
 
 interface StoreSettingsTabsProps {
     storeSlug: string;
@@ -33,27 +33,6 @@ export function StoreSettingsTabs({
     const { data, isLoading, isError, error } = useStoreSettings(storeSlug, {
         initialData,
     });
-
-    // const handleSaveSection = async (
-    //     payload: SaveStoreSettingsSectionPayload,
-    // ) => {
-    //     // Nantinya bagian ini memanggil mutation hook (useUpdateStoreSettings)
-    //     // yang otomatis melakukan queryClient.invalidateQueries({ queryKey: storeSettingsKeys.detail(storeSlug) })
-    //     await new Promise((resolve) => setTimeout(resolve, 600));
-
-    //     const labelMap: Record<
-    //         SaveStoreSettingsSectionPayload["section"],
-    //         string
-    //     > = {
-    //         profile: "Profil & Operasional",
-    //         invoice_tax: "Pajak & Invoice",
-    //         pos_rules: "Kasir & Keranjang",
-    //     };
-
-    //     setFeedback(
-    //         `Pengaturan ${labelMap[payload.section]} berhasil diperbarui.`,
-    //     );
-    // };
 
     if (isLoading && !data) {
         return (
@@ -145,12 +124,12 @@ export function StoreSettingsTabs({
                     <StoreInvoiceTaxTab data={data} />
                 </TabsContent>
 
-                {/* <TabsContent
+                <TabsContent
                     value="pos-rules"
                     className="mt-0 min-w-0 focus-visible:outline-none"
                 >
-                    <StorePosRulesTab data={data} />
-                </TabsContent> */}
+                    <StoreRulesTab data={data} />
+                </TabsContent>
             </Tabs>
         </div>
     );

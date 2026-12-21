@@ -2,7 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { stores } from "@/db/schema/stores";
 import { storeSettings } from "@/db/schema";
-import { mapToStoreSettingsBundle } from "./mapper-store-settings";
+import { mapToStoreSettingsBundle } from "./map-to-store-settings";
 import { StoreAndSettings } from "../types/store-settings";
 
 export type StoreSettingsInsert = typeof storeSettings.$inferInsert;

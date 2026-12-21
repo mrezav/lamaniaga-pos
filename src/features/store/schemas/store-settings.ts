@@ -123,13 +123,33 @@ export const storeInvoiceTaxTabSchema = z
                 message: "Nama pajak wajib diisi saat pajak diaktifkan",
             });
         }
+        if (data.taxEnabled && data.taxRate <= 0) {
+            ctx.addIssue({
+                code: "custom",
+                path: ["taxRate"],
+                message:
+                    "Tarif pajak harus lebih dari 0% saat pajak diaktifkan",
+            });
+        }
+        if (data.serviceChargeEnabled && data.serviceChargeRate <= 0) {
+            ctx.addIssue({
+                code: "custom",
+                path: ["serviceChargeRate"],
+                message: "Biaya layanan harus lebih dari 0% saat diaktifkan",
+            });
+        }
     });
 
 // ============================================================================
 // 3. TAB 3: StorePosRulesTab (Tabel: store_settings)
 // ============================================================================
-export const storePosRulesTabSchema = z.object({
+export const storeRulesTabSchema = z.object({
     allowNegativeStock: z.boolean(),
+    lowStockThreshold: z
+        .number({ error: "Batas minimum stok harus berupa angka" })
+        .int("Harus berupa bilangan bulat")
+        .min(0, "Minimal 0")
+        .max(1000, "Maksimal 1000"),
     allowManualDiscount: z.boolean(),
     maxDiscountPercent: z
         .number({ error: "Maksimal diskon harus berupa angka" })
@@ -145,9 +165,4 @@ export const storePosRulesTabSchema = z.object({
 // ============================================================================
 export type StoreProfileTabInput = z.infer<typeof storeProfileTabSchema>;
 export type StoreInvoiceTaxTabInput = z.infer<typeof storeInvoiceTaxTabSchema>;
-export type StorePosRulesTabInput = z.infer<typeof storePosRulesTabSchema>;
-
-export type SaveStoreSettingsSectionPayload =
-    | { section: "profile"; data: StoreProfileTabInput }
-    | { section: "invoice_tax"; data: StoreInvoiceTaxTabInput }
-    | { section: "pos_rules"; data: StorePosRulesTabInput };
+export type StoreRulesTabInput = z.infer<typeof storeRulesTabSchema>;

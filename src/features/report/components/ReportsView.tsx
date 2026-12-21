@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { getDateRangeByPreset } from "@/utils/date";
-import type { ReportDateRange, ReportPreset } from "../types";
+import {
+    getDateRangeByPreset,
+    ReportDateRange,
+    ReportPreset,
+} from "@/utils/date";
 import { ReportFilterBar } from "./ReportFilterBar";
 import { SummaryCard } from "./SummaryCard";
 import { CashierSection } from "./CashierSection";

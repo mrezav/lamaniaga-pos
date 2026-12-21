@@ -1,7 +1,7 @@
 // src/features/store/components/StoreProfileTab.tsx
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -10,14 +10,12 @@ import {
     Coins,
     Copy,
     Globe,
-    IdCard,
     IdCardIcon,
     Image as ImageIcon,
     MapPin,
     Phone,
     RotateCcw,
     Save,
-    Store,
     StoreIcon,
 } from "lucide-react";
 
@@ -49,7 +47,7 @@ import {
 } from "../schemas/store-settings";
 import { ImageUploadField } from "./ImageUploadField";
 import { CURRENCY_OPTIONS, TIMEZONE_OPTIONS } from "@/types";
-import { useStoreSettingsMutation } from "../hooks/use-store-settings-mutation";
+import { useStoreSettingsMutations } from "../hooks/use-store-settings-mutation";
 import { toast } from "sonner";
 
 interface StoreProfileTabProps {
@@ -77,7 +75,7 @@ export function StoreProfileTab({ storeSlug, data }: StoreProfileTabProps) {
     const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const { updateProfile, isUpdatingProfile: isUpdating } =
-        useStoreSettingsMutation(storeSlug);
+        useStoreSettingsMutations(storeSlug);
 
     const {
         register,
@@ -412,7 +410,7 @@ export function StoreProfileTab({ storeSlug, data }: StoreProfileTabProps) {
 
                 {/* Kolom Kanan (1/3): Kartu Preview Ringkas Cabang */}
                 <div className="space-y-6">
-                    <Card className="overflow-hidden">
+                    <Card className="sticky top-6">
                         <div className="relative h-28 w-full bg-muted">
                             {watched.bannerUrl ? (
                                 <img

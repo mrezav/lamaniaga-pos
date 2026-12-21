@@ -1,4 +1,3 @@
-// src/features/store/actions/store-settings.ts
 "use server";
 
 import { verifyAuth } from "@/lib/auth";

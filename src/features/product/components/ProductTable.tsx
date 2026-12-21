@@ -1,7 +1,5 @@
-import Link from "next/link";
-import { useProducts } from "@/features/product/hooks/use-products";
-import { useDebounce } from "@/hooks/use-debounce";
-import { Input } from "@/components/ui/input";
+"use client";
+
 import { Button } from "@/components/ui/button";
 import {
     Table,
@@ -11,27 +9,12 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
-import {
-    Loader2,
-    Search,
-    Plus,
-    Edit2,
-    Trash2,
-    SearchAlert,
-} from "lucide-react";
-import { redirect } from "next/navigation";
-import { useProductMutations } from "../hooks/use-product-mutations";
+import { Edit2, Trash2 } from "lucide-react";
 import { DeleteConfirmDialog } from "@/components/shared/DeleteConfirmDialog";
 import { ProductListItem } from "../types";
-import { formatCurrency, formatDate, formatIDR, formatters } from "@/utils";
 import EmptySection from "@/components/shared/EmptySection";
+import { formatDate, formatters } from "@/utils/date";
+import { formatIDR } from "@/utils/currency";
 interface Props {
     items: ProductListItem[];
     numberList: (index: number) => number;

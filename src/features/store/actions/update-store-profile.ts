@@ -8,7 +8,7 @@ import {
 import { getErrorMessage } from "@/utils";
 import { checkPermission } from "@/lib/permission";
 import { UserAction } from "@/types";
-import { updateStoreProfileRepo } from "../repositories/update-store-settings";
+import { updateStoreProfileRepo } from "../repositories/update-store-profile";
 import { revalidatePath } from "next/cache";
 
 export async function updateStoreProfileAction(
@@ -17,7 +17,7 @@ export async function updateStoreProfileAction(
 ) {
     try {
         const store = await getStoreBySlug(storeSlug);
-        const { userId, role } = await checkPermission(
+        const { userId } = await checkPermission(
             store.id,
             "setting",
             UserAction.EDIT,
@@ -31,7 +31,8 @@ export async function updateStoreProfileAction(
         }
 
         const result = await updateStoreProfileRepo(
-            storeSlug,
+            userId,
+            store.id,
             validatedFields.data,
         );
 

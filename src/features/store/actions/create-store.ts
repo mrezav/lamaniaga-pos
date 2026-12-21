@@ -1,14 +1,14 @@
 "use server";
 
 import { verifyAuth } from "@/lib/auth";
-import { generateJoinStoreCode, getErrorMessage } from "@/utils";
+import { getErrorMessage } from "@/utils";
 import { createStoreSchema } from "../schemas/store-schema";
 import {
     createStoreRepository,
     isSlugExistsRepository,
 } from "../repositories/create-store";
 import { deleteFileBulk, uploadFile } from "@/lib/storage";
-import { generateJoinCodeAction } from "./generate-code";
+import { generateJoinStoreCode } from "../repositories";
 
 export type GenerateSlugActionResult =
     | { success: true; slug: string }

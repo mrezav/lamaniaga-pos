@@ -3,35 +3,15 @@ import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { stores, storeSettings } from "@/db/schema";
-import type {
-    StoreProfileTabInput,
-    StoreInvoiceTaxTabInput,
-} from "../schemas/store-settings";
-
-/**
- * Helper internal untuk mengambil storeId berdasarkan storeSlug.
- * Melempar error jika toko tidak ditemukan.
- */
-async function getStoreIdBySlug(storeSlug: string): Promise<string> {
-    const [store] = await db
-        .select({ id: stores.id })
-        .from(stores)
-        .where(eq(stores.slug, storeSlug))
-        .limit(1);
-
-    if (!store) {
-        throw new Error("Toko tidak ditemukan.");
-    }
-
-    return store.id;
-}
+import type { StoreProfileTabInput } from "../schemas/store-settings";
 
 /**
  * 1. Update Profil & Pengaturan Regional Toko
  * Menggunakan transaksi karena menyentuh tabel `stores` dan `store_settings`.
  */
 export async function updateStoreProfileRepo(
-    storeSlug: string,
+    userId: string,
+    storeId: string,
     input: StoreProfileTabInput,
 ) {
     return await db.transaction(async (tx) => {
@@ -45,8 +25,9 @@ export async function updateStoreProfileRepo(
                 logoUrl: input.logoUrl || null,
                 bannerUrl: input.bannerUrl || null,
                 isActive: input.isActive,
+                modifiedBy: userId,
             })
-            .where(eq(stores.slug, storeSlug))
+            .where(eq(stores.id, storeId))
             .returning();
 
         if (!updatedStore) {
@@ -59,6 +40,7 @@ export async function updateStoreProfileRepo(
             .set({
                 timezone: input.timezone,
                 currencyCode: input.currencyCode,
+                modifiedBy: userId,
             })
             .where(eq(storeSettings.storeId, updatedStore.id))
             .returning();
@@ -73,39 +55,37 @@ export async function updateStoreProfileRepo(
 /**
  * 2. Update Pajak, Biaya Layanan, Pembulatan & Format Invoice/Struk
  */
-export async function updateStoreInvoiceTaxRepo(
-    storeSlug: string,
-    input: StoreInvoiceTaxTabInput,
-) {
-    const storeId = await getStoreIdBySlug(storeSlug);
+// export async function updateStoreInvoiceTaxRepo(
+//     storeId: string,
+//     input: StoreInvoiceTaxTabInput,
+// ) {
+//     const [updatedSettings] = await db
+//         .update(storeSettings)
+//         .set({
+//             taxEnabled: input.taxEnabled,
+//             taxName: input.taxName,
+//             // Konversi ke string jika kolom Drizzle memakai numeric/decimal
+//             taxRate: input.taxRate.toString(),
+//             taxInclusive: input.taxInclusive,
+//             serviceChargeEnabled: input.serviceChargeEnabled,
+//             serviceChargeRate: input.serviceChargeRate.toString(),
+//             roundingMode: input.roundingMode,
+//             invoicePrefix: input.invoicePrefix,
+//             invoiceResetPeriod: input.invoiceResetPeriod,
+//             invoicePaddingDigits: input.invoicePaddingDigits,
+//             receiptHeader: input.receiptHeader || null,
+//             receiptFooter: input.receiptFooter || null,
+//             autoPrintReceipt: input.autoPrintReceipt,
+//         })
+//         .where(eq(storeSettings.storeId, storeId))
+//         .returning();
 
-    const [updatedSettings] = await db
-        .update(storeSettings)
-        .set({
-            taxEnabled: input.taxEnabled,
-            taxName: input.taxName,
-            // Konversi ke string jika kolom Drizzle memakai numeric/decimal
-            taxRate: input.taxRate.toString(),
-            taxInclusive: input.taxInclusive,
-            serviceChargeEnabled: input.serviceChargeEnabled,
-            serviceChargeRate: input.serviceChargeRate.toString(),
-            roundingMode: input.roundingMode,
-            invoicePrefix: input.invoicePrefix,
-            invoiceResetPeriod: input.invoiceResetPeriod,
-            invoicePaddingDigits: input.invoicePaddingDigits,
-            receiptHeader: input.receiptHeader || null,
-            receiptFooter: input.receiptFooter || null,
-            autoPrintReceipt: input.autoPrintReceipt,
-        })
-        .where(eq(storeSettings.storeId, storeId))
-        .returning();
+//     if (!updatedSettings) {
+//         throw new Error("Pengaturan toko tidak ditemukan.");
+//     }
 
-    if (!updatedSettings) {
-        throw new Error("Pengaturan toko tidak ditemukan.");
-    }
-
-    return updatedSettings;
-}
+//     return updatedSettings;
+// }
 
 /**
  * 3. Update Aturan Operasional POS (Rules)

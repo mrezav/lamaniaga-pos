@@ -1,11 +1,12 @@
-// src/features/store/components/store-pos-rules-tab.tsx
+// src/features/store/components/StoreRuleTab.tsx
 "use client";
 
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
     AlertTriangle,
+    CheckCircle2,
     RotateCcw,
     Save,
     ShieldCheck,
@@ -26,60 +27,85 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 
+import { useStoreSettingsMutations } from "../hooks/use-store-settings-mutation";
+import type { StoreAndSettings } from "../types/store-settings";
 import {
-    posRulesSettingsSchema,
-    type PosRulesSettingsValues,
+    StoreRulesTabInput,
+    storeRulesTabSchema,
 } from "../schemas/store-settings";
-import type { StoreSettingsViewModel } from "../types/store-settings";
 
-interface StorePosRulesTabProps {
-    data: StoreSettingsViewModel;
-    onSaveSection: (
-        section: "pos_rules",
-        payload: PosRulesSettingsValues,
-    ) => Promise<void>;
+interface StoreRuleTabProps {
+    data: StoreAndSettings;
 }
 
-export function StorePosRulesTab({
-    data,
-    onSaveSection,
-}: StorePosRulesTabProps) {
-    const [isSaving, setIsSaving] = useState(false);
-    const [testDiscount, setTestDiscount] = useState(15);
+function getDefaultValues(
+    settings: StoreAndSettings["settings"],
+): StoreRulesTabInput {
+    return {
+        allowNegativeStock: settings.allowNegativeStock,
+        lowStockThreshold: settings.lowStockThreshold,
+        allowManualDiscount: settings.allowManualDiscount,
+        maxDiscountPercent: settings.maxDiscountPercent,
+        allowCustomPrice: settings.allowCustomPrice,
+        requireCustomerForOrder: settings.requireCustomerForOrder,
+        allowVoidOrRefundByCashier: settings.allowVoidOrRefundByCashier,
+    };
+}
 
-    const form = useForm<PosRulesSettingsValues>({
-        resolver: zodResolver(posRulesSettingsSchema),
-        defaultValues: {
-            allowNegativeStock: data.allowNegativeStock,
-            allowManualDiscount: data.allowManualDiscount,
-            maxDiscountPercent: data.maxDiscountPercent,
-            allowCustomPrice: data.allowCustomPrice,
-            requireCustomerForOrder: data.requireCustomerForOrder,
-            allowVoidOrRefundByCashier: data.allowVoidOrRefundByCashier,
-        },
+export function StoreRulesTab({ data }: StoreRuleTabProps) {
+    const { store, settings } = data;
+    const { updateRules, isUpdatingRules: isSaving } =
+        useStoreSettingsMutations(store.slug);
+
+    const [testDiscount, setTestDiscount] = useState<number>(10);
+
+    const form = useForm<StoreRulesTabInput>({
+        resolver: zodResolver(storeRulesTabSchema),
+        defaultValues: getDefaultValues(settings),
     });
 
     const {
         register,
         handleSubmit,
-        watch,
         setValue,
+        setError,
         reset,
+        control,
         formState: { errors, isDirty },
     } = form;
 
-    const w = watch();
-    const maxDisc = Number(w.maxDiscountPercent) || 0;
-    const discountAllowed =
-        w.allowManualDiscount && testDiscount >= 0 && testDiscount <= maxDisc;
+    // Sinkronisasi ulang form setelah data terbaru masuk dari invalidasi cache
+    useEffect(() => {
+        reset(getDefaultValues(settings));
+    }, [settings, reset]);
 
-    const onSubmit = async (values: PosRulesSettingsValues) => {
-        setIsSaving(true);
-        try {
-            await onSaveSection("pos_rules", values);
-            reset(values);
-        } finally {
-            setIsSaving(false);
+    const w = useWatch({ control });
+
+    // Kalkulasi Simulasi Batas Diskon
+    const maxDisc = Math.min(
+        100,
+        Math.max(0, Number(w.maxDiscountPercent) || 0),
+    );
+    const discountAllowed =
+        Boolean(w.allowManualDiscount) && testDiscount <= maxDisc;
+
+    const onSubmit = async (values: StoreRulesTabInput) => {
+        const response = await updateRules(values);
+
+        if (
+            !response.success &&
+            "validationErrors" in response &&
+            response.validationErrors
+        ) {
+            Object.entries(response.validationErrors).forEach(
+                ([field, messages]) => {
+                    if (messages?.[0]) {
+                        setError(field as keyof StoreRulesTabInput, {
+                            message: messages[0],
+                        });
+                    }
+                },
+            );
         }
     };
 
@@ -133,6 +159,32 @@ export function StorePosRulesTab({
                                     }
                                 />
                             </div>
+                            <div className="space-y-2 rounded-xl border bg-muted/30 p-4">
+                                <Label htmlFor="lowStockThreshold">
+                                    Batas Minimum Pemberitahuan Stok
+                                </Label>
+                                <Input
+                                    id="lowStockThreshold"
+                                    type="number"
+                                    step="1"
+                                    min={0}
+                                    max={1000}
+                                    {...register("lowStockThreshold", {
+                                        valueAsNumber: true,
+                                    })}
+                                />
+                                {errors.lowStockThreshold ? (
+                                    <p className="text-xs text-destructive">
+                                        {errors.lowStockThreshold.message}
+                                    </p>
+                                ) : (
+                                    <p className="text-xs text-muted-foreground">
+                                        Peringatan stok menipis akan muncul jika
+                                        jumlah stok produk mencapai atau di
+                                        bawah batas ini.
+                                    </p>
+                                )}
+                            </div>
 
                             <div className="flex items-center justify-between rounded-xl border p-4">
                                 <div>
@@ -166,8 +218,12 @@ export function StorePosRulesTab({
                                     id="maxDiscountPercent"
                                     type="number"
                                     step="0.5"
+                                    min={0}
+                                    max={100}
                                     disabled={!w.allowManualDiscount}
-                                    {...register("maxDiscountPercent")}
+                                    {...register("maxDiscountPercent", {
+                                        valueAsNumber: true,
+                                    })}
                                 />
                                 {errors.maxDiscountPercent && (
                                     <p className="text-xs text-destructive">
@@ -278,7 +334,10 @@ export function StorePosRulesTab({
                                 <RotateCcw className="mr-2 h-4 w-4" />
                                 Reset
                             </Button>
-                            <Button type="submit" disabled={isSaving}>
+                            <Button
+                                type="submit"
+                                disabled={!isDirty || isSaving}
+                            >
                                 <Save className="mr-2 h-4 w-4" />
                                 {isSaving
                                     ? "Menyimpan..."
@@ -327,7 +386,11 @@ export function StorePosRulesTab({
                                 }`}
                             >
                                 <div className="flex items-start gap-2">
-                                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                                    {discountAllowed ? (
+                                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                                    ) : (
+                                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                                    )}
                                     <div>
                                         <p className="font-semibold">
                                             {discountAllowed
@@ -337,7 +400,9 @@ export function StorePosRulesTab({
                                         <p className="mt-0.5 opacity-90">
                                             {!w.allowManualDiscount
                                                 ? "Diskon manual sedang dinonaktifkan."
-                                                : `Diskon ${testDiscount}% melebihi batas maksimal ${maxDisc}%.`}
+                                                : discountAllowed
+                                                  ? `Potongan ${testDiscount}% masih dalam batas aman kasir.`
+                                                  : `Diskon ${testDiscount}% melebihi batas maksimal ${maxDisc}%.`}
                                         </p>
                                     </div>
                                 </div>

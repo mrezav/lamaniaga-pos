@@ -2,9 +2,9 @@
 
 import { checkPermission } from "@/lib/permission";
 
-import { setJoinCode } from "../repositories";
+import { generateJoinStoreCode, setJoinCode } from "../repositories";
 import { UserAction } from "@/types";
-import { generateJoinStoreCode, getErrorMessage } from "@/utils";
+import { getErrorMessage } from "@/utils";
 import { getStoreBySlug } from "@/lib/store";
 
 export async function generateJoinCodeAction(storeSlug: string) {

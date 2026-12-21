@@ -1,13 +1,11 @@
-// src/features/store/components/store-invoice-tax-tab.tsx
 "use client";
 
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useMemo } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FileText, Percent, Printer, RotateCcw, Save } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
     Card,
     CardContent,
@@ -18,6 +16,12 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { StoreAndSettings } from "../types/store-settings";
+import {
+    type StoreInvoiceTaxTabInput,
+    storeInvoiceTaxTabSchema,
+} from "../schemas/store-settings";
+import { useStoreSettingsMutations } from "../hooks/use-store-settings-mutation";
 import {
     Select,
     SelectContent,
@@ -27,119 +31,142 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-
-import type { StoreAndSettings } from "../types/store-settings";
-import {
-    type StoreInvoiceTaxTabInput,
-    storeInvoiceTaxTabSchema,
-} from "../schemas/store-settings";
-// Import langsung dari file spesifik untuk mencegah bundler menarik module server (tls/pg)
-import { formatIDR } from "@/utils/currency";
+import { Button } from "@/components/ui/button";
+import { formatIDR } from "@/utils";
 
 interface StoreInvoiceTaxTabProps {
     data: StoreAndSettings;
 }
 
-function mapping(data: StoreAndSettings): StoreInvoiceTaxTabInput {
+function getDefaultValues(
+    settings: StoreAndSettings["settings"],
+): StoreInvoiceTaxTabInput {
     return {
-        taxEnabled: data.settings.taxEnabled ?? false,
-        taxName: data.settings.taxName ?? "PPN",
-        taxRate: Number(data.settings.taxRate ?? 0),
-        taxInclusive: data.settings.taxInclusive ?? false,
-        serviceChargeEnabled: data.settings.serviceChargeEnabled ?? false,
-        serviceChargeRate: Number(data.settings.serviceChargeRate ?? 0),
-        roundingMode: data.settings.roundingMode ?? "none",
-        invoicePrefix: data.settings.invoicePrefix ?? "INV",
-        invoiceResetPeriod: data.settings.invoiceResetPeriod ?? "monthly",
-        invoicePaddingDigits: Number(data.settings.invoicePaddingDigits ?? 4),
-        receiptHeader: data.settings.receiptHeader ?? "",
-        receiptFooter: data.settings.receiptFooter ?? "",
-        autoPrintReceipt: data.settings.autoPrintReceipt ?? false,
+        taxEnabled: settings.taxEnabled,
+        taxName: settings.taxName,
+        taxRate: settings.taxRate,
+        taxInclusive: settings.taxInclusive,
+        serviceChargeEnabled: settings.serviceChargeEnabled,
+        serviceChargeRate: settings.serviceChargeRate,
+        roundingMode: settings.roundingMode,
+        invoicePrefix: settings.invoicePrefix,
+        invoiceResetPeriod: settings.invoiceResetPeriod,
+        invoicePaddingDigits: settings.invoicePaddingDigits,
+        receiptHeader: settings.receiptHeader,
+        receiptFooter: settings.receiptFooter,
+        autoPrintReceipt: settings.autoPrintReceipt,
     };
 }
 
-function applyRounding(amount: number, mode?: string): number {
-    switch (mode) {
-        case "nearest_100":
-            return Math.round(amount / 100) * 100;
-        case "nearest_500":
-            return Math.round(amount / 500) * 500;
-        case "nearest_1000":
-            return Math.round(amount / 1000) * 1000;
-        default:
-            return Math.round(amount);
-    }
-}
-
-function formatSampleInvoice(values: Partial<StoreInvoiceTaxTabInput>): string {
-    const prefix = (values.invoicePrefix || "INV").trim().toUpperCase();
-    const digits = Math.min(
-        Math.max(Number(values.invoicePaddingDigits) || 4, 3),
-        8,
-    );
-    const seq = "1".padStart(digits, "0");
-
-    const now = new Date();
-    const yyyy = now.getFullYear();
-    const mm = String(now.getMonth() + 1).padStart(2, "0");
-    const dd = String(now.getDate()).padStart(2, "0");
-
-    switch (values.invoiceResetPeriod) {
-        case "daily":
-            return `${prefix}-${yyyy}${mm}${dd}-${seq}`;
-        case "monthly":
-            return `${prefix}-${yyyy}${mm}-${seq}`;
-        case "yearly":
-            return `${prefix}-${yyyy}-${seq}`;
-        default:
-            return `${prefix}-${seq}`;
-    }
-}
-
 export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
-    const [isSaving, setIsSaving] = useState(false);
+    const { store, settings } = data;
+    const { updateInvoiceTax, isUpdatingInvoiceTax: isSaving } =
+        useStoreSettingsMutations(store.slug);
 
     const form = useForm<StoreInvoiceTaxTabInput>({
         resolver: zodResolver(storeInvoiceTaxTabSchema),
-        defaultValues: mapping(data),
+        defaultValues: getDefaultValues(settings),
     });
 
     const {
         register,
         handleSubmit,
-        watch,
         setValue,
+        setError,
         reset,
+        control,
         formState: { errors, isDirty },
     } = form;
 
-    const w = watch();
+    // Sinkronisasi ulang form setelah data terbaru masuk dari invalidasi cache
+    useEffect(() => {
+        reset(getDefaultValues(settings));
+    }, [settings, reset]);
 
-    // Simulasi perhitungan struk dummy: subtotal barang Rp 100.000
-    const baseSubtotal = 100_000;
-    const serviceAmount = w.serviceChargeEnabled
-        ? (baseSubtotal * (Number(w.serviceChargeRate) || 0)) / 100
-        : 0;
-    const taxRateNum = Number(w.taxRate) || 0;
-    const taxBase = baseSubtotal + serviceAmount;
-    const taxAmount = w.taxEnabled
-        ? w.taxInclusive
-            ? taxBase - taxBase / (1 + taxRateNum / 100)
-            : (taxBase * taxRateNum) / 100
-        : 0;
-    const rawTotal = w.taxInclusive ? taxBase : taxBase + taxAmount;
-    const finalTotal = applyRounding(rawTotal, w.roundingMode);
-    const roundingDiff = finalTotal - rawTotal;
-    const sampleInvoiceNumber = formatSampleInvoice(w);
+    const w = useWatch({ control });
+
+    // Kalkulasi Live Preview Struk (Simulasi item Rp 100.000)
+    const {
+        baseSubtotal,
+        serviceAmount,
+        taxAmount,
+        roundingDiff,
+        finalTotal,
+        sampleInvoiceNumber,
+    } = useMemo(() => {
+        const subtotal = 100_000;
+        const serviceRate = w.serviceChargeEnabled
+            ? Number(w.serviceChargeRate) || 0
+            : 0;
+        const taxRate = w.taxEnabled ? Number(w.taxRate) || 0 : 0;
+
+        const service = subtotal * (serviceRate / 100);
+        const taxableBase = subtotal + service;
+
+        const tax = w.taxEnabled
+            ? w.taxInclusive
+                ? taxableBase - taxableBase / (1 + taxRate / 100)
+                : taxableBase * (taxRate / 100)
+            : 0;
+
+        const rawTotal = w.taxInclusive ? taxableBase : taxableBase + tax;
+
+        let rounded = rawTotal;
+        if (w.roundingMode === "nearest_100") {
+            rounded = Math.round(rawTotal / 100) * 100;
+        } else if (w.roundingMode === "nearest_500") {
+            rounded = Math.round(rawTotal / 500) * 500;
+        } else if (w.roundingMode === "nearest_1000") {
+            rounded = Math.round(rawTotal / 1000) * 1000;
+        }
+
+        // Simulasi format nomor invoice
+        const prefix = (w.invoicePrefix || "INV").trim().toUpperCase();
+        const digits = Math.min(
+            8,
+            Math.max(3, Number(w.invoicePaddingDigits) || 4),
+        );
+        const sequence = "1".padStart(digits, "0");
+
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+
+        let periodSegment = "";
+        if (w.invoiceResetPeriod === "daily")
+            periodSegment = `-${yyyy}${mm}${dd}`;
+        else if (w.invoiceResetPeriod === "monthly")
+            periodSegment = `-${yyyy}${mm}`;
+        else if (w.invoiceResetPeriod === "yearly") periodSegment = `-${yyyy}`;
+
+        return {
+            baseSubtotal: subtotal,
+            serviceAmount: service,
+            taxAmount: tax,
+            roundingDiff: rounded - rawTotal,
+            finalTotal: rounded,
+            sampleInvoiceNumber: `${prefix}${periodSegment}-${sequence}`,
+        };
+    }, [w]);
 
     const onSubmit = async (values: StoreInvoiceTaxTabInput) => {
-        setIsSaving(true);
-        try {
-            // TODO: Panggil mutation hook / server action update invoice & tax settings
-            console.log("Submitting:", values);
-            reset(values);
-        } finally {
-            setIsSaving(false);
+        const response = await updateInvoiceTax(values);
+
+        if (
+            !response.success &&
+            "validationErrors" in response &&
+            response.validationErrors
+        ) {
+            Object.entries(response.validationErrors).forEach(
+                ([field, messages]) => {
+                    if (messages?.[0]) {
+                        setError(field as keyof StoreInvoiceTaxTabInput, {
+                            message: messages[0],
+                        });
+                    }
+                },
+            );
         }
     };
 
@@ -445,6 +472,11 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                         placeholder="Contoh: NPWP 01.234.567.8-405.000"
                                         {...register("receiptHeader")}
                                     />
+                                    {errors.receiptHeader && (
+                                        <p className="text-xs text-destructive">
+                                            {errors.receiptHeader.message}
+                                        </p>
+                                    )}
                                 </div>
 
                                 <div className="space-y-2">
@@ -457,6 +489,11 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                         placeholder="Contoh: Terima kasih telah berbelanja!"
                                         {...register("receiptFooter")}
                                     />
+                                    {errors.receiptFooter && (
+                                        <p className="text-xs text-destructive">
+                                            {errors.receiptFooter.message}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 

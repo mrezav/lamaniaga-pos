@@ -7,7 +7,6 @@ import {
     numeric,
     integer,
     timestamp,
-    index,
 } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import { stores } from "./stores";
@@ -16,6 +15,7 @@ import {
     RoundingMode,
 } from "@/features/store/types/store-settings";
 import { DEFAULT_CURRENCY, DEFAULT_TIMEZONE } from "@/types";
+import { users } from "./users";
 
 export const storeSettings = pgTable("store_settings", {
     id: uuid().defaultRandom().primaryKey().notNull(), // Primary key unik pengaturan toko
@@ -70,6 +70,7 @@ export const storeSettings = pgTable("store_settings", {
     allowNegativeStock: boolean("allow_negative_stock")
         .default(false)
         .notNull(), // Izinkan checkout saat stok produk kurang/habis
+    lowStockThreshold: integer("low_stock_threshold").default(3).notNull(), // Batas minimum stok untuk peringatan
     allowManualDiscount: boolean("allow_manual_discount")
         .default(true)
         .notNull(), // Izinkan kasir input diskon manual di keranjang
@@ -86,13 +87,15 @@ export const storeSettings = pgTable("store_settings", {
     allowVoidOrRefundByCashier: boolean("allow_void_or_refund_by_cashier")
         .default(false)
         .notNull(), // Izinkan kasir melakukan void/refund tanpa eskalasi role lebih tinggi
-
     updatedAt: timestamp("updated_at", {
         withTimezone: true,
         mode: "string",
     })
         .defaultNow()
         .$onUpdate(() => sql`now()`), // Timestamp terakhir pengaturan diperbarui (UTC)
+    modifiedBy: uuid("modified_by").references(() => users.id, {
+        onDelete: "set null",
+    }),
 });
 
 export const storeSettingsRelations = relations(storeSettings, ({ one }) => ({
