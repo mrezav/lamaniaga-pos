@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { X, DollarSign, CreditCard, Wallet, Calendar } from "lucide-react"; // Menggunakan Lucide Icon
+import React, { useState } from "react";
+import { X, DollarSign, CreditCard, Wallet } from "lucide-react"; // Menggunakan Lucide Icon
 import { PaymentMethod } from "@/db/schema";
 import { formatIDR } from "@/utils";
 import { toast } from "sonner";

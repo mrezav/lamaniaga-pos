@@ -9,6 +9,9 @@ import { UserAction } from "@/types";
 import { verifyAndDeductStock } from "../repositories/verify-stock";
 import { createCheckoutInvoice } from "../repositories/create-transaction";
 import { PaymentMethod, PaymentStatus } from "@/db/schema";
+import { findStoreSettingsByStoreId } from "@/features/store/repositories/find-store-settings";
+import { calculateTotals } from "@/utils/calculation";
+import { mapToStoreSettings } from "@/features/store/repositories/map-to-store-settings";
 
 // TODO: SISTEM PAJAK DINAMIS
 export async function checkoutAction(
@@ -23,10 +26,8 @@ export async function checkoutAction(
             UserAction.CREATE,
         );
 
-        // panggil query tx untuk insert data transaction
-        // console.log("=================REQUEST DATA=================");
-        // console.log(payload);
-        // console.log("==============================================");
+        const settings = await findStoreSettingsByStoreId(store.id);
+        const settingsData = mapToStoreSettings(store.id, settings);
 
         const result = await db.transaction(async (tx) => {
             // STEP 1: Validasi harga, cek stok, dan POTONG STOK langsung (Hanya 1x Query Join)
@@ -41,16 +42,32 @@ export async function checkoutAction(
                 );
             }
 
+            // Hitung ulang total menggunakan helper yang sama dengan yang dipakai di sisi client
+            const serverTotals = calculateTotals({
+                subTotal: stockProcess.subtotal,
+                discountPercent: payload.discountPercent,
+                allowManualDiscount: settingsData.allowManualDiscount,
+                maxDiscountPercent: settingsData.maxDiscountPercent,
+                taxEnabled: settingsData.taxEnabled,
+                taxRate: settingsData.taxRate,
+                serviceChargeEnabled: settingsData.serviceChargeEnabled,
+                serviceChargeRate: settingsData.serviceChargeRate,
+                roundingMode: settingsData.roundingMode,
+            });
+
+            // Validasi sinkronisasi Client vs Server (mencegah transaksi dengan aturan lama/dimanipulasi)
+            if (serverTotals.grandTotal !== payload.grandTotal) {
+                throw new Error(
+                    "Perhitungan total tidak sesuai dengan pengaturan toko terbaru. Silakan muat ulang halaman.",
+                );
+            }
+
             let paymentStatus = PaymentStatus.PAID as PaymentStatus;
             if (payload.isInstallment && payload.cashAmount > 0) {
                 paymentStatus = PaymentStatus.PARTIAL;
             } else if (payload.isInstallment && payload.cashAmount <= 0) {
                 paymentStatus = PaymentStatus.UNPAID;
             }
-
-            const tax = 0; // 0.11 jika terdapat ppn 11%
-            const taxAmount = stockProcess.subtotal * (tax / 100);
-            const totalAmount = stockProcess.subtotal + taxAmount;
 
             const invGenerated = generateInvoiceId();
 
@@ -60,8 +77,15 @@ export async function checkoutAction(
                     storeId: store.id,
                     userId: userId,
                     invoiceNumber: invGenerated,
-                    subtotal: stockProcess.subtotal,
-                    totalAmount: totalAmount, // Total tagihan
+                    subtotal: serverTotals.subTotal,
+                    discountPercent: serverTotals.effectiveDiscountPercent,
+                    discount: serverTotals.discountAmount,
+                    serviceChargeRate: settingsData.serviceChargeRate,
+                    serviceCharge: serverTotals.serviceChargeAmount,
+                    taxRate: settingsData.taxRate,
+                    tax: serverTotals.taxAmount,
+                    rounding: serverTotals.roundingAmount,
+                    totalAmount: serverTotals.grandTotal, // Total tagihan
                     paymentStatus: paymentStatus,
                     isInstallment: payload.isInstallment,
                     cashierName: payload.cashierName,

@@ -8,6 +8,7 @@ import { checkoutAction } from "../actions/checkout";
 export function useCheckoutMutation(storeSlug: string) {
     return useMutation({
         mutationFn: async (request: CheckoutRequest) => {
+            console.log(request);
             const result = await checkoutAction(storeSlug, request);
             if (!result.success) {
                 throw new Error(result.error);

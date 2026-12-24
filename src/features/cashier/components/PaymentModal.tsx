@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useCartStore } from "@/features/cashier/store/useCartStore";
 import {
     Dialog,
@@ -17,6 +17,7 @@ import { Wallet, Landmark } from "lucide-react";
 import { toast } from "sonner";
 import { useCheckoutMutation } from "@/features/transaction/hooks/use-checkout";
 import { ProfileRow } from "@/db/schema";
+import { useStoreSettings } from "@/features/store/hooks/use-store-settings";
 
 interface PaymentModalProps {
     profile: ProfileRow;
@@ -32,7 +33,26 @@ export function PaymentModal({
     onOpenChange,
 }: PaymentModalProps) {
     const { cart, getTotals, clearCart, setSheetOpen } = useCartStore();
-    const { subTotal, tax, grandTotal } = getTotals();
+    const { data: settingsData } = useStoreSettings(storeSlug);
+    const settings = settingsData?.settings;
+
+    const {
+        subTotal,
+        effectiveDiscountPercent,
+        discountAmount,
+        serviceChargeAmount,
+        taxAmount,
+        roundingAmount,
+        grandTotal,
+    } = getTotals({
+        allowManualDiscount: settings?.allowManualDiscount ?? false,
+        maxDiscountPercent: settings?.maxDiscountPercent ?? 100,
+        taxEnabled: settings?.taxEnabled ?? false,
+        taxRate: settings?.taxRate ?? 0,
+        serviceChargeEnabled: settings?.serviceChargeEnabled ?? false,
+        serviceChargeRate: settings?.serviceChargeRate ?? 0,
+        roundingMode: settings?.roundingMode ?? "none",
+    });
 
     const [paymentStatus, setPaymentStatus] = useState<"cash" | "credit">(
         "cash",
@@ -50,48 +70,51 @@ export function PaymentModal({
     const { mutateAsync: checkout, isPending } = useCheckoutMutation(storeSlug);
 
     const handleCheckoutSubmit = async () => {
+        if (cart.length === 0) {
+            toast.error("Keranjang masih kosong");
+            return;
+        }
+
+        const isInstallment = paymentStatus === "credit";
+
+        if (!isInstallment && cashAmount < grandTotal) {
+            toast.error("Nominal pembayaran kurang!");
+            return;
+        }
+
+        if (isInstallment && cashAmount >= grandTotal) {
+            toast.error(
+                "Pembayaran melebihi tagihan, silahkan gunakan transaksi Tunai (Lunas)",
+            );
+            return;
+        }
+
         try {
-            if (cart.length === 0) {
-                toast.error("Keranjang masih kosong");
-                return;
-            }
-
-            let isInstallment = false;
-            if (paymentStatus === "cash") {
-                if (cashAmount < grandTotal) {
-                    toast.error("Nominal pembayaran kurang!");
-                    return;
-                }
-            } else {
-                isInstallment = true;
-                if (cashAmount >= grandTotal) {
-                    toast.error(
-                        "Pembayaran melebihi tagihan, silahkan gunakan transaksi Tunai(Lunas)",
-                    );
-                    return;
-                }
-            }
-
             const payload = {
                 cashierName: profile.fullName,
                 cart,
-                isInstallment: isInstallment,
+                isInstallment,
                 paymentMethod: "cash",
-                subTotal: subTotal,
-                tax: tax,
-                grandTotal: grandTotal,
-                cashAmount: cashAmount,
+                subTotal,
+                discountPercent: effectiveDiscountPercent,
+                discountAmount,
+                serviceChargeAmount,
+                taxAmount,
+                roundingAmount,
+                grandTotal,
+                cashAmount,
             };
+
             await checkout(payload);
+
+            // Hanya reset & tutup modal jika transaksi sukses
+            clearCart();
+            setCashAmount(0);
+            setSheetOpen(false);
+            onOpenChange(false);
         } catch (error) {
             console.error(error);
         }
-
-        // Reset status lokal & kosongkan keranjang belanja setelah sukses
-        clearCart();
-        onOpenChange(false);
-        setCashAmount(0);
-        setSheetOpen(false);
     };
 
     function handleOpenChange(open: boolean) {
@@ -102,7 +125,7 @@ export function PaymentModal({
     }
 
     function handlePass() {
-        setCashAmount(subTotal);
+        setCashAmount(grandTotal);
     }
 
     return (
@@ -112,24 +135,43 @@ export function PaymentModal({
                     <DialogTitle className="text-center text-muted-foreground font-medium text-sm uppercase tracking-wider">
                         Konfirmasi Pembayaran
                     </DialogTitle>
-                    <DialogDescription></DialogDescription>
+                    <DialogDescription className="sr-only">
+                        Pilih status pembayaran dan masukkan nominal uang yang
+                        diterima
+                    </DialogDescription>
                 </DialogHeader>
 
                 <div className="text-center py-2">
                     <span className="text-xs text-muted-foreground">
                         TOTAL TAGIHAN
                     </span>
-                    <h2 className="text-4xl font-black text-emerald-500 mt-0.5">
+                    <h2 className="text-4xl font-black text-emerald-500 mt-0.5 tabular-nums">
                         Rp {grandTotal.toLocaleString("id-ID")}
                     </h2>
+                    {/* {(discountAmount > 0 ||
+                        serviceChargeAmount > 0 ||
+                        taxAmount > 0 ||
+                        roundingAmount !== 0) && (
+                        <p className="text-xs text-muted-foreground mt-1 tabular-nums">
+                            Subtotal Rp {subTotal.toLocaleString("id-ID")}
+                            {discountAmount > 0 &&
+                                ` • Diskon -Rp ${discountAmount.toLocaleString("id-ID")}`}
+                            {serviceChargeAmount > 0 &&
+                                ` • Service Rp ${serviceChargeAmount.toLocaleString("id-ID")}`}
+                            {taxAmount > 0 &&
+                                ` • ${settings?.taxName ?? "Pajak"} Rp ${taxAmount.toLocaleString("id-ID")}`}
+                            {roundingAmount !== 0 &&
+                                ` • Pembulatan ${roundingAmount > 0 ? "+" : "-"}Rp ${Math.abs(roundingAmount).toLocaleString("id-ID")}`}
+                        </p>
+                    )} */}
                 </div>
 
                 <div className="space-y-2">
                     <Label className="text-xs font-semibold text-muted-foreground">
-                        Status Pembayaran {paymentStatus}
+                        Status Pembayaran
                     </Label>
                     <Tabs
-                        defaultValue={paymentStatus}
+                        value={paymentStatus}
                         onValueChange={(val) =>
                             handlePaymentStatus(val as "cash" | "credit")
                         }
@@ -156,7 +198,7 @@ export function PaymentModal({
                     {paymentStatus === "cash" ? (
                         <div className="space-y-3">
                             <div className="space-y-1.5">
-                                <div className="flex justify-between">
+                                <div className="flex justify-between items-center">
                                     <Label
                                         htmlFor="cash-input"
                                         className="text-xs font-medium"
@@ -164,6 +206,7 @@ export function PaymentModal({
                                         Uang yang Diterima
                                     </Label>
                                     <Button
+                                        type="button"
                                         className="cursor-pointer"
                                         size="xs"
                                         variant="secondary"
@@ -190,12 +233,9 @@ export function PaymentModal({
                                     Kembalian:
                                 </span>
                                 <span
-                                    className={`text-lg font-black ${cashBack >= 0 ? "text-emerald-500" : "text-destructive"}`}
+                                    className={`text-lg font-black tabular-nums ${cashBack >= 0 ? "text-emerald-500" : "text-destructive"}`}
                                 >
-                                    Rp{" "}
-                                    {cashBack >= 0
-                                        ? cashBack.toLocaleString("id-ID")
-                                        : "0"}
+                                    Rp {cashBack.toLocaleString("id-ID")}
                                 </span>
                             </div>
                         </div>
@@ -225,11 +265,8 @@ export function PaymentModal({
                                 <span className="text-xs font-medium text-muted-foreground">
                                     Sisa Piutang:
                                 </span>
-                                <span className="text-lg font-black text-amber-600">
-                                    Rp{" "}
-                                    {remainingDebt >= 0
-                                        ? remainingDebt.toLocaleString("id-ID")
-                                        : "0"}
+                                <span className="text-lg font-black text-amber-600 tabular-nums">
+                                    Rp {remainingDebt.toLocaleString("id-ID")}
                                 </span>
                             </div>
                         </div>
@@ -246,9 +283,11 @@ export function PaymentModal({
                     }`}
                     onClick={handleCheckoutSubmit}
                 >
-                    {paymentStatus === "credit"
-                        ? "Simpan Transaksi Cicilan"
-                        : "Selesaikan & Cetak Nota"}
+                    {isPending
+                        ? "Memproses..."
+                        : paymentStatus === "credit"
+                          ? "Simpan Transaksi Cicilan"
+                          : "Selesaikan & Cetak Nota"}
                 </Button>
             </DialogContent>
         </Dialog>

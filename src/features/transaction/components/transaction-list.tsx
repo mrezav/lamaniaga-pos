@@ -43,8 +43,13 @@ import LoadingSection from "@/components/shared/LoadingSection";
 interface Props {
     storeId: string;
     storeSlug: string;
+    currencyCode: string;
 }
-export default function TransactionList({ storeId, storeSlug }: Props) {
+export default function TransactionList({
+    storeId,
+    storeSlug,
+    currencyCode,
+}: Props) {
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
     const [limit, setLimit] = useState(8);
@@ -323,6 +328,7 @@ export default function TransactionList({ storeId, storeSlug }: Props) {
                             <TransactionGrid
                                 storeSlug={storeSlug}
                                 transactions={transactions}
+                                currencyCode={currencyCode}
                             ></TransactionGrid>
                         )}
                     </TabsContent>
@@ -330,7 +336,9 @@ export default function TransactionList({ storeId, storeSlug }: Props) {
                     {/* Konten Table / List */}
                     <TabsContent value="list" className="mt-0">
                         <TransactionTable
+                            storeSlug={storeSlug}
                             transactions={transactions}
+                            currencyCode={currencyCode}
                         ></TransactionTable>
                     </TabsContent>
                 </Tabs>

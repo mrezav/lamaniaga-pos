@@ -15,6 +15,8 @@ export interface CreateTransactionItemInput {
     productMerk?: string | null;
     variantSku?: string | null;
     price: number; // Diparsing dari numeric master ke integer rupiah
+    originalPrice: number;
+    isCustomPrice: boolean;
     quantity: number;
     subtotal: number;
 }
@@ -24,8 +26,13 @@ export interface CreateTransactionInput {
     userId: string;
     invoiceNumber: string;
     subtotal: number;
+    discountPercent?: number;
     discount?: number;
+    serviceChargeRate?: number;
+    serviceCharge?: number;
+    taxRate?: number;
     tax?: number;
+    rounding?: number;
     totalAmount: number;
     paymentStatus: PaymentStatus; // Sesuaikan enum PaymentStatusValues Anda
     isInstallment: boolean;
@@ -55,8 +62,13 @@ export async function createCheckoutInvoice(
                 userId: input.userId,
                 invoiceNumber: input.invoiceNumber,
                 subtotal: input.subtotal.toString(),
+                discountPercent: input.discountPercent?.toString(),
                 discount: input.discount?.toString(),
+                serviceChargeRate: input.serviceChargeRate?.toString(),
+                serviceCharge: input.serviceCharge?.toString(),
+                taxRate: input.taxRate?.toString(),
                 tax: input.tax?.toString(),
+                rounding: input.rounding?.toString(),
                 totalAmount: input.totalAmount.toString(),
                 paymentStatus: input.paymentStatus,
                 isInstallment: input.isInstallment,
@@ -79,6 +91,8 @@ export async function createCheckoutInvoice(
             productName: item.productName,
             productMerk: item.productMerk,
             variantSku: item.variantSku,
+            isCustomPrice: item.isCustomPrice,
+            originalPrice: item.originalPrice.toString(),
             price: item.price.toString(),
             quantity: item.quantity.toString(),
             subtotal: item.subtotal.toString(),

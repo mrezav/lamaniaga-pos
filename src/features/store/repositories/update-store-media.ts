@@ -3,6 +3,7 @@ import { stores } from "@/db/schema/stores";
 import { and, eq, isNull } from "drizzle-orm";
 
 export async function updateStoreMediaUrl(
+    userId: string,
     storeId: string,
     type: "logo" | "banner",
     url: string | null,
@@ -13,7 +14,7 @@ export async function updateStoreMediaUrl(
         .update(stores)
         .set({
             ...updateData,
-            updatedAt: new Date().toISOString(),
+            modifiedBy: userId,
         })
         .where(and(eq(stores.id, storeId), isNull(stores.deletedAt)));
 }

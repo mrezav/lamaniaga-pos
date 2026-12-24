@@ -1,21 +1,16 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
     ArrowLeft,
-    Receipt,
     User,
     Calendar,
     CreditCard,
     Printer,
-    CheckCircle2,
-    AlertCircle,
-    Clock,
     Download,
     Coins,
     Package,
-    ClockAlert,
     Wallet,
     HandCoins,
     DollarSign,
@@ -30,6 +25,8 @@ import { useRouter } from "next/navigation";
 import { getStatusConfig } from "./transaction-grid";
 import InstallmentPaymentModal from "./InstallmentPaymentModal";
 import { usePaymentMutation, usePaymentRequest } from "../hooks/use-payment";
+import { useStoreSettings } from "@/features/store/hooks/use-store-settings";
+import { DEFAULT_CURRENCY } from "@/types";
 
 export function TransactionDetail({
     storeSlug,
@@ -42,6 +39,13 @@ export function TransactionDetail({
     const { data: tx, isLoading } = useTransaction(id, storeSlug);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const { mutateAsync, isPending } = usePaymentMutation();
+
+    // Mengambil data setting store
+    const { data: storeAndSettings } = useStoreSettings(storeSlug);
+    const settings = storeAndSettings?.settings ?? null;
+
+    // Dapatkan currency code dari settings contoh:"id-ID"
+    const currencyCode = settings?.currencyCode ?? DEFAULT_CURRENCY;
 
     // ==========================================
     // 1. TANGANI EFEK SAMPING (TOAST & REDIRECT)
@@ -180,33 +184,69 @@ export function TransactionDetail({
                                     className="p-4 flex justify-between items-center gap-4 text-sm hover:bg-slate-50/30 transition-colors"
                                 >
                                     <div className="min-w-0">
-                                        <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">
-                                            {item.productName}
+                                        <p className="flex items-center gap-2 flex-wrap">
+                                            <span className="font-bold tracking-wider text-slate-800 dark:text-slate-100 truncate">
+                                                {item.productName}
+                                            </span>
+                                            {item.isCustomPrice && (
+                                                <Badge
+                                                    variant="outline"
+                                                    className={`rounded-full font-mono text-[10px] px-2.5 py-0.5 flex items-center gap-1 shrink-0 bg-amber-500/10 text-amber-600 border-amber-500/20`}
+                                                >
+                                                    {" "}
+                                                    <span>Harga custom</span>
+                                                </Badge>
+                                            )}
                                         </p>
                                         <div className="flex flex-wrap gap-x-2 items-center text-xs text-muted-foreground mt-0.5 font-medium">
-                                            <span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md font-normal">
+                                            <span className="bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded-md font-normal">
                                                 {item.variantSku}
                                             </span>
                                             <span>•</span>
                                             <span>
-                                                Merk: {item.productMerk || "-"}
+                                                Merk:{" "}
+                                                {item.productMerk ||
+                                                    "Tidak ada"}
                                             </span>
                                         </div>
                                     </div>
                                     <div className="text-right shrink-0">
                                         <p className="font-bold text-slate-800 dark:text-slate-200">
-                                            Rp{" "}
                                             {formatCurrency(
                                                 item.subtotal,
-                                                "id-ID",
+                                                currencyCode,
                                             )}
                                         </p>
-                                        <p className="text-xs text-muted-foreground font-mono">
-                                            {item.quantity} x Rp{" "}
-                                            {formatCurrency(
-                                                item.price,
-                                                "id-ID",
-                                            )}
+                                        <p className="text-xs text-muted-foreground">
+                                            {item.isCustomPrice ? (
+                                                <span>
+                                                    <span className="line-through">
+                                                        {formatCurrency(
+                                                            item.originalPrice,
+                                                            currencyCode,
+                                                        )}
+                                                    </span>
+                                                    {" ⇒ "}
+                                                    <span className="text-indigo-600">
+                                                        {formatCurrency(
+                                                            item.price,
+                                                            currencyCode,
+                                                        )}
+                                                    </span>
+                                                </span>
+                                            ) : (
+                                                <span className="text-indigo-600">
+                                                    {formatCurrency(
+                                                        item.price,
+                                                        currencyCode,
+                                                    )}
+                                                </span>
+                                            )}{" "}
+                                            x{" "}
+                                            <span className="text-teal-500">
+                                                {" "}
+                                                {item.quantity}{" "}
+                                            </span>
                                         </p>
                                     </div>
                                 </div>
@@ -277,10 +317,9 @@ export function TransactionDetail({
                                     </div>
                                     <div className="text-right space-y-1">
                                         <p className="font-extrabold text-sm font-mono text-slate-800 dark:text-slate-200">
-                                            Rp{" "}
                                             {formatCurrency(
                                                 payment.amountPaid,
-                                                "id-ID",
+                                                currencyCode,
                                             )}
                                         </p>
                                     </div>
@@ -313,7 +352,7 @@ export function TransactionDetail({
                                 Ringkasan Nota Penjualan
                             </p>
                             <p className="font-mono text-sm text-slate-500">
-                                {formatDate(tx.createdAt, formatters.dateTime)}
+                                {formatDate(tx.createdAt, formatters.dateFull)}
                             </p>
                         </div>
 
@@ -351,25 +390,62 @@ export function TransactionDetail({
                             <div className="flex justify-between text-muted-foreground font-medium">
                                 <span>Subtotal Barang</span>
                                 <span className="font-mono font-semibold">
-                                    Rp {formatCurrency(tx.subtotal, "id-ID")}
+                                    {formatCurrency(tx.subtotal, currencyCode)}
                                 </span>
                             </div>
-                            <div className="flex justify-between text-rose-500 font-medium">
-                                <span className="line-through">
-                                    Potongan Diskon
-                                </span>
-                                <span className="font-mono font-semibold">
-                                    - Rp {formatCurrency(tx.discount, "id-ID")}
-                                </span>
-                            </div>
-                            <div className="flex justify-between text-muted-foreground font-medium">
-                                <span className="line-through">
-                                    Pajak (PPN 11%)
-                                </span>
-                                <span className="font-mono font-semibold">
-                                    Rp {formatCurrency(tx.tax, "id-ID")}
-                                </span>
-                            </div>
+                            {Number(tx.discount) > 0 && (
+                                <div className="flex justify-between font-medium">
+                                    <span className="text-muted-foreground">
+                                        Diskon {Number(tx.discountPercent)}%
+                                    </span>
+                                    <span className="font-mono text-emerald-500  font-semibold">
+                                        {" - "}
+                                        {formatCurrency(
+                                            tx.discount,
+                                            currencyCode,
+                                        )}
+                                    </span>
+                                </div>
+                            )}
+                            {Number(tx.serviceChargeRate) > 0 && (
+                                <div className="flex justify-between font-medium">
+                                    <span className="text-muted-foreground">
+                                        Biaya Layanan{" "}
+                                        {Number(tx.serviceChargeRate)}%
+                                    </span>
+                                    <span className="font-mono text-rose-500 font-semibold">
+                                        {" + "}
+                                        {formatCurrency(
+                                            tx.serviceCharge,
+                                            currencyCode,
+                                        )}
+                                    </span>
+                                </div>
+                            )}
+                            {Number(tx.taxRate) > 0 && (
+                                <div className="flex justify-between  font-medium">
+                                    <span className="text-muted-foreground">
+                                        Pajak {Number(tx.taxRate)}%
+                                    </span>
+                                    <span className="font-mono  text-rose-500  font-semibold">
+                                        {" + "}
+                                        {formatCurrency(tx.tax, currencyCode)}
+                                    </span>
+                                </div>
+                            )}
+                            {Number(tx.rounding) > 0 && (
+                                <div className="flex justify-between font-medium">
+                                    <span className="text-muted-foreground">
+                                        Pembulatan
+                                    </span>
+                                    <span className="font-mono  text-rose-500  font-semibold">
+                                        {formatCurrency(
+                                            tx.rounding,
+                                            currencyCode,
+                                        )}
+                                    </span>
+                                </div>
+                            )}
 
                             {/* Grand Total */}
                             <div className="flex justify-between items-baseline pt-3 border-t border-slate-100 dark:border-slate-800">
@@ -377,7 +453,10 @@ export function TransactionDetail({
                                     Total Akhir Nota
                                 </span>
                                 <span className="text-lg font-extrabold font-mono text-slate-900 dark:text-white">
-                                    Rp {formatCurrency(tx.totalAmount, "id-ID")}
+                                    {formatCurrency(
+                                        tx.totalAmount,
+                                        currencyCode,
+                                    )}
                                 </span>
                             </div>
                         </div>
@@ -388,20 +467,18 @@ export function TransactionDetail({
                                 <div className="flex justify-between font-medium text-slate-500">
                                     <span>Dana Masuk (Paid)</span>
                                     <span className="font-mono font-bold text-emerald-600">
-                                        Rp{" "}
                                         {formatCurrency(
-                                            totalPaid.toString(),
-                                            "id-ID",
+                                            totalPaid,
+                                            currencyCode,
                                         )}
                                     </span>
                                 </div>
                                 <div className="flex justify-between font-bold text-slate-800 dark:text-slate-200 border-t border-indigo-100/40 dark:border-indigo-900/40 pt-2">
                                     <span>Sisa Piutang Toko</span>
                                     <span className="font-mono font-extrabold text-rose-500">
-                                        Rp{" "}
                                         {formatCurrency(
-                                            remainingBill.toString(),
-                                            "id-ID",
+                                            remainingBill,
+                                            currencyCode,
                                         )}
                                     </span>
                                 </div>

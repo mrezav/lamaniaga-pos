@@ -2,12 +2,12 @@
 import type { StoreRow } from "@/db/schema/stores";
 import type {
     InvoiceResetPeriod,
-    RoundingMode,
     StoreAndSettings,
     StoreSettings,
 } from "../types/store-settings";
 import { StoreSettingsRow } from "@/db/schema";
 import { StoreTimezone } from "@/types";
+import { RoundingMode } from "@/utils/calculation";
 
 // 1. Mapper murni khusus StoreSettings (bisa dipakai di upsert Tab 1, Tab 2, maupun Tab 3)
 export function mapToStoreSettings(
@@ -27,7 +27,7 @@ export function mapToStoreSettings(
             settingsRow?.taxRate !== undefined && settingsRow?.taxRate !== null
                 ? Number(settingsRow.taxRate)
                 : 11,
-        taxInclusive: settingsRow?.taxInclusive ?? false,
+        // taxInclusive: settingsRow?.taxInclusive ?? false,
         serviceChargeEnabled: settingsRow?.serviceChargeEnabled ?? false,
         serviceChargeRate:
             settingsRow?.serviceChargeRate !== undefined &&

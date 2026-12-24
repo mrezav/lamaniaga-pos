@@ -1,6 +1,7 @@
+"use client";
+
 import { TransactionWithItems } from "../repositories/find-many";
 import {
-    Search,
     MoreVertical,
     ArrowUpRight,
     CheckCircle2,
@@ -13,10 +14,6 @@ import {
     Clock3,
     ClockAlert,
     ChartPie,
-    SlidersHorizontal,
-    CalendarDays,
-    ArrowDownWideNarrowIcon,
-    Wallet2,
 } from "lucide-react";
 import {
     Table,
@@ -28,7 +25,6 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -36,14 +32,20 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { formatDate, formatters } from "@/utils";
+import { formatCurrency, formatDate, formatters } from "@/utils";
 import { TransactionItems } from "./transaction-item";
 import { PaymentStatus } from "@/db/schema";
 
-interface Props {
+interface TransactionTableProps {
+    storeSlug: string;
+    currencyCode: string;
     transactions: TransactionWithItems[];
 }
-export function TransactionTable({ transactions }: Props) {
+export function TransactionTable({
+    storeSlug,
+    currencyCode,
+    transactions,
+}: TransactionTableProps) {
     return (
         <div className="rounded-md bg-card min-h-10 flex flex-col justify-between">
             <div className="rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden">
@@ -189,10 +191,10 @@ export function TransactionTable({ transactions }: Props) {
 
                                 {/* Nominal */}
                                 <TableCell className="font-semibold text-right text-sm text-slate-900 dark:text-slate-50">
-                                    <span className="text-lg font-bold text-emerald-500">
-                                        Rp{" "}
-                                        {Number(tx.totalAmount).toLocaleString(
-                                            "id-ID",
+                                    <span className="text-lg font-bold text-slate-500">
+                                        {formatCurrency(
+                                            tx.totalAmount,
+                                            currencyCode,
                                         )}
                                     </span>
                                 </TableCell>

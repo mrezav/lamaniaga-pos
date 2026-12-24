@@ -45,7 +45,7 @@ function getDefaultValues(
         taxEnabled: settings.taxEnabled,
         taxName: settings.taxName,
         taxRate: settings.taxRate,
-        taxInclusive: settings.taxInclusive,
+        // taxInclusive: settings.taxInclusive,
         serviceChargeEnabled: settings.serviceChargeEnabled,
         serviceChargeRate: settings.serviceChargeRate,
         roundingMode: settings.roundingMode,
@@ -104,12 +104,10 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
         const taxableBase = subtotal + service;
 
         const tax = w.taxEnabled
-            ? w.taxInclusive
-                ? taxableBase - taxableBase / (1 + taxRate / 100)
-                : taxableBase * (taxRate / 100)
+            ? Math.round(taxableBase * (taxRate / 100))
             : 0;
 
-        const rawTotal = w.taxInclusive ? taxableBase : taxableBase + tax;
+        const rawTotal = taxableBase + tax;
 
         let rounded = rawTotal;
         if (w.roundingMode === "nearest_100") {
@@ -243,7 +241,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                     <Input
                                         id="taxRate"
                                         type="number"
-                                        step="0.01"
+                                        step="0.1"
                                         disabled={!w.taxEnabled}
                                         {...register("taxRate", {
                                             valueAsNumber: true,
@@ -294,7 +292,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                 </div>
                             </div>
 
-                            <div className="flex items-center justify-between rounded-xl border bg-muted/30 p-4">
+                            {/* <div className="flex items-center justify-between rounded-xl border bg-muted/30 p-4">
                                 <div>
                                     <Label
                                         htmlFor="taxInclusive"
@@ -318,7 +316,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                         })
                                     }
                                 />
-                            </div>
+                            </div> */}
 
                             <div className="grid gap-4 border-t pt-4 sm:grid-cols-2">
                                 <div className="flex items-center justify-between rounded-xl border p-4">
@@ -595,11 +593,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                         <div className="flex justify-between text-muted-foreground">
                                             <span>
                                                 {w.taxName || "Pajak"} (
-                                                {w.taxRate || 0}%
-                                                {w.taxInclusive
-                                                    ? ", incl."
-                                                    : ""}
-                                                )
+                                                {w.taxRate || 0}% )
                                             </span>
                                             <span>
                                                 {formatIDR(
@@ -631,7 +625,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                 </div>
 
                                 {w.receiptFooter && (
-                                    <p className="mt-4 border-t pt-3 text-center text-[11px] text-muted-foreground">
+                                    <p className="mt-4 whitespace-pre-line border-t pt-3 text-center text-[11px] text-muted-foreground">
                                         {w.receiptFooter}
                                     </p>
                                 )}

@@ -1,6 +1,7 @@
-import { Button } from "@/components/ui/button";
+import { getStoreSettings } from "@/features/store/actions/get-store-settings";
 import TransactionList from "@/features/transaction/components/transaction-list";
 import { getStoreBySlug } from "@/lib/store";
+import { DEFAULT_CURRENCY } from "@/types";
 
 interface Props {
     params: Promise<{ storeSlug: string }>;
@@ -9,6 +10,20 @@ interface Props {
 export default async function InvoicesPage({ params }: Props) {
     const { storeSlug } = await params;
     const store = await getStoreBySlug(storeSlug);
+
+    const response = await getStoreSettings(storeSlug);
+
+    // Type narrowing: cek response.success terlebih dahulu
+    if (!response.success) {
+        // Opsi A: Tampilkan pesan error / fallback
+        // return <div>{response.error}</div>;
+        // Opsi B: Jika tetap ingin halaman jalan pakai DEFAULT_CURRENCY
+    }
+
+    const settings = response.success ? response.data.settings : null;
+
+    // currencyCode berisi kode ISO seperti "IDR", "USD"
+    const currencyCode = settings?.currencyCode ?? DEFAULT_CURRENCY;
 
     return (
         <div className="bg-white p-8 md:p-12 rounded-[2rem] border border-slate-200/60 shadow-sm flex flex-col min-h-105 space-y-6 w-full">
@@ -27,6 +42,7 @@ export default async function InvoicesPage({ params }: Props) {
                 <TransactionList
                     storeId={store.id}
                     storeSlug={storeSlug}
+                    currencyCode={currencyCode}
                 ></TransactionList>
             </div>
         </div>

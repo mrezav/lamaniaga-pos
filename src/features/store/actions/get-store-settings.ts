@@ -5,7 +5,7 @@ import { getStoreBySlug } from "@/lib/store";
 import { checkPermission } from "@/lib/permission";
 import { UserAction } from "@/types";
 import { getErrorMessage } from "@/utils";
-import { findStoreAndSettingsById } from "../repositories/find-store-settings";
+import { findStoreAndSettingsByStoreId } from "../repositories/find-store-settings";
 import type { StoreAndSettings } from "../types/store-settings";
 
 export type StoreSettingsProps =
@@ -20,7 +20,7 @@ export async function getStoreSettings(
         const store = await getStoreBySlug(storeSlug);
         await checkPermission(store.id, "store", UserAction.EDIT);
 
-        const data = await findStoreAndSettingsById(store.id);
+        const data = await findStoreAndSettingsByStoreId(store.id);
 
         if (!data) {
             return {
