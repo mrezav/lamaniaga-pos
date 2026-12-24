@@ -2,16 +2,23 @@ import { createClient } from "@/lib/supabase/server";
 
 const BUCKET_NAME = "public-assets";
 
-export async function uploadFile(
-    file: File | null,
-    storeSlug: string,
-    storagePath: string,
-): Promise<string | null> {
+interface UploadFileOptions {
+    file: File | null;
+    folderPath: string; // Contoh: "stores/toko-maju/profile" atau "users/uuid-123/avatar"
+    filePrefix: string; // Contoh: "logo", "banner", "avatar"
+}
+
+export async function uploadFile({
+    file,
+    folderPath,
+    filePrefix,
+}: UploadFileOptions): Promise<string | null> {
     if (!file) return null;
+
     const supabase = await createClient();
-    const timestamp = Date.now();
-    const fileName = `${storagePath}-${timestamp}.${file.name.split(".").pop()}`;
-    const filePath = `${storeSlug}/${storagePath}/${fileName}`;
+    const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+    const fileName = `${filePrefix}-${Date.now()}.${ext}`;
+    const filePath = `${folderPath}/${fileName}`;
 
     const { data, error } = await supabase.storage
         .from(BUCKET_NAME)

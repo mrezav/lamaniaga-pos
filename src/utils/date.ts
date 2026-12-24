@@ -1,4 +1,9 @@
-import { ReportDateRange, ReportPreset } from "@/features/report/types";
+export type ReportPreset = "today" | "7d" | "30d" | "this_month" | "custom";
+export interface ReportDateRange {
+    preset: ReportPreset;
+    from: string; /** Format YYYY-MM-DD sesuai tanggal lokal/toko */
+    to: string;
+}
 
 // src/utils/date.ts
 export type DatePreset =

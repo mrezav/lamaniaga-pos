@@ -1,42 +1,41 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-    createStoreSchema,
-    type CreateStoreSchemaType,
-} from "../schemas/store-schema";
-import {
-    generateUniqueSlug,
-    createStoreTransaction,
-} from "../services/store-actions";
-import { useToastStore } from "@/state/useToastStore";
-import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { useState, useEffect } from "react";
 import {
     Loader2,
     Store,
     UploadCloud,
     MapPin,
     Phone,
-    Image as ImageIcon,
     Sparkles,
+    Globe,
+    Coins,
+    StoreIcon,
+    Clock,
 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+import {
+    createStoreSchema,
+    type CreateStoreSchemaType,
+} from "../schemas/store-schema";
+import { useGenerateStoreSlug } from "../hooks/use-generate-store-slug";
+import { useCreateStore } from "../hooks/use-create-store";
+import {
+    CURRENCY_OPTIONS,
+    DEFAULT_CURRENCY,
+    DEFAULT_TIMEZONE,
+    TIMEZONE_OPTIONS,
+} from "@/types";
 
-interface StoreFormProps {
-    userId: string;
-}
-
-export function StoreForm({ userId }: StoreFormProps) {
+export function StoreForm() {
     const router = useRouter();
-    const { showToast } = useToastStore();
 
     const [logoPreview, setLogoPreview] = useState<string | null>(null);
     const [bannerPreview, setBannerPreview] = useState<string | null>(null);
-    const [isCheckingSlug, setIsCheckingSlug] = useState(false);
 
     const {
         register,
@@ -51,178 +50,57 @@ export function StoreForm({ userId }: StoreFormProps) {
             slug: "",
             address: "",
             phoneNumber: "",
+            timezone: DEFAULT_TIMEZONE,
+            currencyCode: DEFAULT_CURRENCY,
         },
     });
 
     const nameValue = watch("name");
     const slugValue = watch("slug");
 
-    // Auto-generate slug from name in real-time with 500ms debounce
-    useEffect(() => {
-        if (!nameValue || nameValue.trim().length < 3) {
-            setValue("slug", "");
-            return;
-        }
-
-        const handler = setTimeout(async () => {
-            setIsCheckingSlug(true);
-            try {
-                const uniqueSlug = await generateUniqueSlug(nameValue);
-                setValue("slug", uniqueSlug, { shouldValidate: true });
-            } catch (error: unknown) {
-                console.error("Gagal men-generate slug:", error);
-
-                const e = error as { code?: string; message?: string };
-
-                const isUniqueViolation =
-                    e?.code === "23505" ||
-                    /duplicate key value violates unique constraint/i.test(
-                        e?.message ?? "",
-                    );
-
-                setValue("slug", "", { shouldValidate: true });
-                showToast(
-                    isUniqueViolation
-                        ? "Slug sudah digunakan. Silakan ubah nama toko."
-                        : e?.message ||
-                              "Terjadi kesalahan saat memproses data di server",
-                    "error",
-                );
-            } finally {
-                setIsCheckingSlug(false);
-            }
-        }, 500);
-
-        return () => clearTimeout(handler);
-    }, [nameValue, setValue]);
-
-    // Mutation for uploading image files on client and sending URLs to server action
-    const mutation = useMutation({
-        mutationFn: async (values: CreateStoreSchemaType) => {
-            const supabase = createClient();
-            const uploadedPaths: string[] = [];
-            let logoUrl: string | undefined;
-            let bannerUrl: string | undefined;
-
-            try {
-                if (values.logo instanceof File) {
-                    const ext = values.logo.name.split(".").pop();
-                    const path = `${values.slug}/logo-${Date.now()}.${ext}`;
-                    const { data: logoData, error: uploadErr } =
-                        await supabase.storage
-                            .from("public-assets")
-                            .upload(path, values.logo, { upsert: true });
-
-                    if (uploadErr) {
-                        throw new Error(
-                            `Gagal mengunggah logo: ${uploadErr.message}`,
-                        );
-                    }
-
-                    uploadedPaths.push(logoData.path);
-                    const { data } = supabase.storage
-                        .from("public-assets")
-                        .getPublicUrl(logoData.path);
-                    logoUrl = data.publicUrl;
-                }
-
-                if (values.banner instanceof File) {
-                    const ext = values.banner.name.split(".").pop();
-                    const path = `${values.slug}/banner-${Date.now()}.${ext}`;
-                    const { data: bannerData, error: uploadErr } =
-                        await supabase.storage
-                            .from("public-assets")
-                            .upload(path, values.banner, { upsert: true });
-
-                    if (uploadErr) {
-                        throw new Error(
-                            `Gagal mengunggah banner: ${uploadErr.message}`,
-                        );
-                    }
-
-                    uploadedPaths.push(bannerData.path);
-                    const { data } = supabase.storage
-                        .from("public-assets")
-                        .getPublicUrl(bannerData.path);
-                    bannerUrl = data.publicUrl;
-                }
-
-                const result = await createStoreTransaction({
-                    name: values.name,
-                    slug: values.slug,
-                    address: values.address || undefined,
-                    phoneNumber: values.phoneNumber || undefined,
-                    logoUrl,
-                    bannerUrl,
-                });
-
-                if (result.error) {
-                    throw new Error(result.error);
-                }
-
-                return result.data;
-            } catch (err: unknown) {
-                if (uploadedPaths.length > 0) {
-                    await supabase.storage
-                        .from("public-assets")
-                        .remove(uploadedPaths);
-                }
-                throw err;
-            }
-        },
-        onSuccess: (data) => {
-            showToast(
-                "Toko berhasil dibuat! Mengalihkan ke dashboard toko...",
-                "success",
-            );
-            router.push(`/stores/${data?.slug}/dashboard`);
-            router.refresh();
-        },
-        onError: (error: unknown) => {
-            const e = error as Error | { message?: string };
-            showToast(
-                e?.message || "Gagal membuat toko. Silakan coba kembali.",
-                "error",
-            );
-        },
+    // Hook khusus untuk debounce & auto-generate slug
+    const { isCheckingSlug } = useGenerateStoreSlug({
+        name: nameValue,
+        setValue,
     });
 
+    // Hook mutasi khusus untuk upload logo/banner ke folder `profile` & simpan toko
+    const { mutate: createStore, isPending: isLoading } = useCreateStore();
+
+    // Hook mutasi generate join code
+
     const onSubmit = (data: CreateStoreSchemaType) => {
-        mutation.mutate(data);
+        createStore(data);
     };
 
-    // Handle Logo Upload Change
     const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) {
-            setValue("logo", file, { shouldValidate: true });
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setLogoPreview(reader.result as string);
-            };
-            reader.readAsDataURL(file);
-        }
+        if (!file) return;
+
+        setValue("logo", file, { shouldValidate: true });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setLogoPreview(reader.result as string);
+        };
+        reader.readAsDataURL(file);
     };
 
-    // Handle Banner Upload Change
     const handleBannerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) {
-            setValue("banner", file, { shouldValidate: true });
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setBannerPreview(reader.result as string);
-            };
-            reader.readAsDataURL(file);
-        }
-    };
+        if (!file) return;
 
-    const isLoading = mutation.isPending;
+        setValue("banner", file, { shouldValidate: true });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setBannerPreview(reader.result as string);
+        };
+        reader.readAsDataURL(file);
+    };
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             {/* Banner Upload Area */}
-            <div className="relative h-48 w-full rounded-2xl bg-slate-100 border border-dashed border-slate-200 overflow-hidden flex flex-col items-center justify-center group transition-colors hover:bg-slate-50/50">
+            <div className="relative h-64 w-full rounded-2xl bg-slate-100 border border-dashed border-slate-200 overflow-hidden flex flex-col items-center justify-center group transition-colors hover:bg-slate-50/50">
                 {bannerPreview ? (
                     <>
                         <img
@@ -343,50 +221,109 @@ export function StoreForm({ userId }: StoreFormProps) {
 
                 {/* Right Column: Store Details */}
                 <div className="md:col-span-2 space-y-6">
-                    <div className="space-y-2">
-                        <label className="text-sm font-bold text-slate-700">
-                            Nama Toko <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                            type="text"
-                            required
-                            {...register("name")}
-                            disabled={isLoading}
-                            className={`w-full px-4 py-3 border rounded-xl outline-none transition-all bg-slate-50/50 font-medium ${
-                                errors.name
-                                    ? "border-red-300 focus:ring-2 focus:ring-red-200"
-                                    : "border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            }`}
-                            placeholder="Contoh: Toko Sejahtera Sentosa"
-                        />
-                        {errors.name && (
-                            <p className="text-xs text-red-600 font-medium leading-relaxed">
-                                {errors.name.message}
-                            </p>
-                        )}
-                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                                <StoreIcon className="w-4 h-4 text-slate-400" />{" "}
+                                Nama Toko{" "}
+                                <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                required
+                                {...register("name")}
+                                disabled={isLoading}
+                                className={`text-xs w-full px-4 py-3 border rounded-xl outline-none transition-all bg-slate-50/50 font-medium ${
+                                    errors.name
+                                        ? "border-red-300 focus:ring-2 focus:ring-red-200"
+                                        : "border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                }`}
+                                placeholder="Contoh: Toko Sejahtera Sentosa"
+                            />
+                            {errors.name && (
+                                <p className="text-xs text-red-600 font-medium leading-relaxed">
+                                    {errors.name.message}
+                                </p>
+                            )}
+                        </div>
 
-                    <div className="space-y-2">
-                        <label className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
-                            <Phone className="w-4 h-4 text-slate-400" /> Nomor
-                            Telepon
-                        </label>
-                        <input
-                            type="text"
-                            {...register("phoneNumber")}
-                            disabled={isLoading}
-                            className={`w-full px-4 py-3 border rounded-xl outline-none transition-all bg-slate-50/50 font-medium ${
-                                errors.phoneNumber
-                                    ? "border-red-300 focus:ring-2 focus:ring-red-200"
-                                    : "border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            }`}
-                            placeholder="Contoh: 08123456789"
-                        />
-                        {errors.phoneNumber && (
-                            <p className="text-xs text-red-600 font-medium leading-relaxed">
-                                {errors.phoneNumber.message}
-                            </p>
-                        )}
+                        <div className="space-y-2">
+                            <label className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                                <Phone className="w-4 h-4 text-slate-400" />{" "}
+                                Nomor Telepon
+                            </label>
+                            <input
+                                type="text"
+                                {...register("phoneNumber")}
+                                disabled={isLoading}
+                                className={`text-xs w-full px-4 py-3 border rounded-xl outline-none transition-all bg-slate-50/50 font-medium ${
+                                    errors.phoneNumber
+                                        ? "border-red-300 focus:ring-2 focus:ring-red-200"
+                                        : "border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                }`}
+                                placeholder="Contoh: 08123456789"
+                            />
+                            {errors.phoneNumber && (
+                                <p className="text-xs text-red-600 font-medium leading-relaxed">
+                                    {errors.phoneNumber.message}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                                <Coins className="w-4 h-4 text-slate-400" />{" "}
+                                Mata Uang
+                            </label>
+                            <select
+                                {...register("currencyCode")}
+                                disabled={isLoading}
+                                className={`text-xs w-full px-4 py-3 border rounded-xl outline-none transition-all bg-slate-50/50 font-medium ${
+                                    errors.currencyCode
+                                        ? "border-red-300 focus:ring-2 focus:ring-red-200"
+                                        : "border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                }`}
+                            >
+                                {CURRENCY_OPTIONS.map((curr) => (
+                                    <option key={curr.value} value={curr.value}>
+                                        {curr.label}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.currencyCode ? (
+                                <p className="text-xs text-red-600 font-medium leading-relaxed">
+                                    {errors.currencyCode.message}
+                                </p>
+                            ) : (
+                                <p className="text-xs text-slate-500">
+                                    Mata uang bersifat permanen setelah toko
+                                    dibuat.
+                                </p>
+                            )}
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                                <Clock className="w-4 h-4 text-slate-400" />{" "}
+                                Zona Waktu Operasional
+                            </label>
+                            <select
+                                {...register("timezone")}
+                                disabled={isLoading}
+                                className={`text-xs w-full px-4 py-3 border rounded-xl outline-none transition-all bg-slate-50/50 font-medium ${errors.timezone ? "border-red-300 focus:ring-2 focus:ring-red-200" : "border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent"}`}
+                            >
+                                {TIMEZONE_OPTIONS.map((t) => (
+                                    <option key={t.value} value={t.value}>
+                                        {t.label}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.timezone && (
+                                <p className="text-xs text-red-600 font-medium leading-relaxed">
+                                    {errors.timezone.message}
+                                </p>
+                            )}
+                        </div>
                     </div>
 
                     <div className="space-y-2">
@@ -398,7 +335,7 @@ export function StoreForm({ userId }: StoreFormProps) {
                             rows={4}
                             {...register("address")}
                             disabled={isLoading}
-                            className={`w-full px-4 py-3 border rounded-xl outline-none transition-all bg-slate-50/50 font-medium resize-none ${
+                            className={`text-xs w-full px-4 py-3 border rounded-xl outline-none transition-all bg-slate-50/50 font-medium resize-none ${
                                 errors.address
                                     ? "border-red-300 focus:ring-2 focus:ring-red-200"
                                     : "border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent"

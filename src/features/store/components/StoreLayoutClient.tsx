@@ -12,11 +12,12 @@ import {
     User,
     UsersRound,
     PackageIcon,
-    SwitchCamera,
     ShoppingCart,
     ReceiptIcon,
     Menu,
     ChartColumn,
+    ArrowLeftRight,
+    Settings,
 } from "lucide-react";
 import { ProfileRow, StoreMemberRow, StoreRow } from "@/db/schema";
 import { Button } from "@/components/ui/button";
@@ -245,7 +246,7 @@ export function StoreLayoutClient({
                                                     setIsUserMenuOpen(false)
                                                 }
                                             >
-                                                <SwitchCamera className="h-4 w-4" />
+                                                <ArrowLeftRight className="h-4 w-4" />
                                                 <span>Ganti Toko</span>
                                             </Link>
                                         </Button>
@@ -264,6 +265,22 @@ export function StoreLayoutClient({
                                             >
                                                 <ShoppingCart className="h-4 w-4" />
                                                 <span>Kasir</span>
+                                            </Link>
+                                        </Button>
+                                        <Button
+                                            asChild
+                                            size="sm"
+                                            variant="ghost"
+                                            className="flex items-center gap-3 w-full justify-start px-4 py-3 text-sm text-slate-800 hover:bg-blue-600 hover:text-white"
+                                        >
+                                            <Link
+                                                href={`/stores/${store.slug}/settings`}
+                                                onClick={() =>
+                                                    setIsUserMenuOpen(false)
+                                                }
+                                            >
+                                                <Settings className="h-4 w-4" />
+                                                <span>Pengaturan</span>
                                             </Link>
                                         </Button>
 
