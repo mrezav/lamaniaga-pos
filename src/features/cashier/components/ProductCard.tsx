@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ProductCardItem, ProductVariantItem } from "@/features/product/types";
 import { formatIDR } from "@/utils";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 interface ProductCardProps {
     product: ProductCardItem;
@@ -39,17 +41,39 @@ export function ProductCard({ product }: ProductCardProps) {
             sku: variant.sku,
             price: Number(variant.price),
             stock: variant.stock,
+            isCustomPrice: false,
+            originalPrice: Number(variant.price),
         });
     };
 
     return (
-        <div className="group bg-card rounded-xl border p-2 flex flex-col justify-between hover:border-primary/40 hover:shadow-md transition-all">
+        <Card className="group p-2 flex flex-col justify-between gap-0 hover:border-primary/40 hover:shadow-md transition-all">
             <div>
-                <div className="aspect-square w-full rounded-lg bg-muted mb-2 flex flex-col items-center justify-center text-muted-foreground p-0.5 text-center">
+                {/* Tambahkan relative & overflow-hidden di sini */}
+                <div className="relative aspect-square w-full rounded-lg bg-muted mb-2 flex flex-col items-center justify-center text-muted-foreground p-0.5 text-center overflow-hidden">
+                    {product.imageUrl && (
+                        <span className="absolute top-1.5 left-1 z-10 max-w-[50%] truncate px-1.5 py-0.5 rounded-md text-[10px] font-semibold shadow-sm backdrop-blur-sm border bg-background/90 text-slate-600 dark:text-slate-500 border-border/50">
+                            {product.merk}
+                        </span>
+                    )}
+                    {/* Badge stok hanya muncul jika 1 variant */}
+                    {!hasMultipleVariants && product.variants[0] && (
+                        <span
+                            className={`absolute top-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded-md text-[10px] font-semibold shadow-sm backdrop-blur-sm border ${
+                                product.variants[0].stock > 10
+                                    ? "bg-background/90 text-emerald-600 dark:text-emerald-400 border-border/50"
+                                    : "bg-background/90 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                            }`}
+                        >
+                            Stok: {product.variants[0].stock}{" "}
+                            {product.variants[0].unit}
+                        </span>
+                    )}
+
                     {product.imageUrl ? (
                         <img
                             src={product.imageUrl}
-                            alt="Product Cart"
+                            alt={product.name}
                             className="w-full h-full object-cover"
                         />
                     ) : (
@@ -63,11 +87,12 @@ export function ProductCard({ product }: ProductCardProps) {
                         </>
                     )}
                 </div>
+
                 <h4 className="font-semibold text-sm mx-2 line-clamp-2 leading-tight">
                     {product.name}{" "}
-                    <span className="text-xs text-muted-foreground">
+                    {/* <span className="text-xs text-muted-foreground">
                         ({product.merk})
-                    </span>
+                    </span> */}
                 </h4>
             </div>
 
@@ -109,15 +134,17 @@ export function ProductCard({ product }: ProductCardProps) {
                                 >
                                     <div className="flex flex-col">
                                         <span className="font-semibold">
-                                            {variant.sku}{" "}
-                                            {variant.attributes &&
-                                            variant.attributes.size
-                                                ? variant.attributes.size
-                                                : ""}{" "}
-                                            {variant.attributes &&
-                                            variant.attributes.color
-                                                ? variant.attributes.color
-                                                : ""}
+                                            {variant.attributes?.size && (
+                                                <span>
+                                                    {variant.attributes.size}
+                                                </span>
+                                            )}
+                                            {variant.attributes?.color && (
+                                                <span>
+                                                    {" - "}
+                                                    {variant.attributes.color}
+                                                </span>
+                                            )}
                                         </span>
                                         <span className="text-[10px]">
                                             Stok:{" "}
@@ -140,34 +167,19 @@ export function ProductCard({ product }: ProductCardProps) {
                         </DropdownMenuContent>
                     </DropdownMenu>
                 ) : (
-                    <div>
-                        <span className="mx-2 text-xs text-muted text-slate-600">
-                            Stok:{" "}
-                            <strong
-                                className={
-                                    product.variants[0].stock > 10
-                                        ? "text-emerald-600 dark:text-emerald-500"
-                                        : "text-amber-600"
-                                }
-                            >
-                                {product.variants[0].stock}{" "}
-                                {product.variants[0].unit}
-                            </strong>
-                        </span>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-8 w-8 p-0 rounded-full bg-primary/5 hover:bg-primary text-primary hover:text-white border-primary/20"
-                            disabled={product.variants[0]?.stock === 0}
-                            onClick={() =>
-                                handleAddVariantToCart(product.variants[0])
-                            }
-                        >
-                            <Plus className="h-4 w-4" />
-                        </Button>
-                    </div>
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 w-8 p-0 rounded-full bg-primary/5 hover:bg-primary text-primary hover:text-white border-primary/20"
+                        disabled={product.variants[0]?.stock === 0}
+                        onClick={() =>
+                            handleAddVariantToCart(product.variants[0])
+                        }
+                    >
+                        <Plus className="h-4 w-4" />
+                    </Button>
                 )}
             </div>
-        </div>
+        </Card>
     );
 }

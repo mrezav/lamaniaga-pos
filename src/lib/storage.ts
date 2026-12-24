@@ -25,7 +25,6 @@ export async function uploadFile({
         .upload(filePath, file, { upsert: false });
 
     if (error) {
-        console.error("Upload error:", error);
         throw new Error(`Gagal mengunggah gambar: ${error.message}`);
     }
 
@@ -44,7 +43,6 @@ export async function deleteFileBulk(imageUrls: string[]) {
         .from(BUCKET_NAME)
         .remove(imagePaths);
     if (error) {
-        console.error("Delete File Error :", error);
         throw new Error(`Proses menghapus file gagal : ${error.message}`);
     }
     return data;

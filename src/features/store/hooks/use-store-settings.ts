@@ -31,6 +31,8 @@ export function useStoreSettings(
         },
         enabled: Boolean(storeSlug),
         initialData: options?.initialData,
-        staleTime: 1000 * 60 * 5, // Cache 5 menit; akan otomatis segar kembali saat invalidateQueries dipanggil setelah mutasi
+        staleTime: 0, // Langsung dianggap stale sehingga otomatis refetch saat kasir kembali ke tab ini
+        refetchOnWindowFocus: true,
+        refetchInterval: 1000 * 60,
     });
 }

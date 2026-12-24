@@ -1,16 +1,21 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Plus, Minus, Trash2 } from "lucide-react";
+import { Plus, Minus, Trash2, Pencil } from "lucide-react";
 import { useCartStore } from "@/features/cashier/store/useCartStore";
 import { CartItem } from "../types";
+import { useState } from "react";
+import { CustomPriceModal } from "./CustomPriceModal";
 
 interface CartItemRowProps {
+    allowCustomPrice: boolean;
     item: CartItem;
 }
 
-export function CartItemRow({ item }: CartItemRowProps) {
+export function CartItemRow({ allowCustomPrice, item }: CartItemRowProps) {
+    const [isOpen, setIsOpen] = useState(false);
     const { updateQuantity, removeFromCart } = useCartStore();
+
     // const itemName = `${item.name}  ${item.variant.attributes ? item.variant.attributes.size : ""} ${item.variant.attributes ? item.variant.attributes.color : ""}`;
 
     return (
@@ -19,9 +24,26 @@ export function CartItemRow({ item }: CartItemRowProps) {
                 <h5 className="font-medium text-sm truncate">{item.name}</h5>
                 <span className="text-muted-foreground">
                     <span className="text-sm font-bold text-emerald-600">
-                        Rp {item.price.toLocaleString("id-ID")}{" "}
+                        {item.isCustomPrice && item.originalPrice != null ? (
+                            <span className="inline-flex items-center gap-1.5 tabular-nums">
+                                <span className="line-through text-muted-foreground text-xs">
+                                    Rp{" "}
+                                    {item.originalPrice.toLocaleString("id-ID")}
+                                </span>
+                                <span className="font-medium text-teal-600">
+                                    Rp {item.price.toLocaleString("id-ID")}
+                                </span>
+                            </span>
+                        ) : (
+                            <span className="tabular-nums">
+                                Rp{" "}
+                                {(
+                                    item.originalPrice ?? item.price
+                                ).toLocaleString("id-ID")}
+                            </span>
+                        )}
                     </span>
-                    <span className="text-xs">({item.sku})</span>
+                    {/* <span className="text-xs">({item.sku})</span> */}
                 </span>
             </div>
             <div className="flex items-center gap-2">
@@ -80,12 +102,30 @@ export function CartItemRow({ item }: CartItemRowProps) {
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                    className="h-7 w-7 text-muted-foreground hover:text-destructive cursor-pointer"
                     onClick={() => removeFromCart(item.id)}
                 >
                     <Trash2 className="h-4 w-4" />
                 </Button>
+                {allowCustomPrice && (
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7 text-muted-foreground hover:text-amber-400 cursor-pointer"
+                        onClick={() => setIsOpen(true)}
+                    >
+                        <Pencil className="h-4 w-4" />
+                    </Button>
+                )}
             </div>
+            <CustomPriceModal
+                key={`${item.id}-${isOpen}`}
+                id={item.id}
+                isOpen={isOpen}
+                onOpenChange={setIsOpen}
+                originalPrice={item.originalPrice ?? item.price}
+                currentPrice={item.price}
+            />
         </div>
     );
 }

@@ -27,6 +27,9 @@ import EmptySection from "@/components/shared/EmptySection";
 import { useInView } from "@/hooks/use-in-view"; // Import hook useInView milikmu
 import { useInfiniteProducts } from "@/features/product/hooks/use-infinite-products";
 import ScrollContainer from "react-indiana-drag-scroll";
+import { DiscountModal } from "./DiscountModal";
+import { useStoreSettings } from "@/features/store/hooks/use-store-settings";
+import { CartSummarySection } from "./CartSummarySection";
 
 interface Props {
     storeSlug: string;
@@ -42,10 +45,60 @@ export default function CashierClientView({ storeSlug }: Props) {
     ];
     const [categoryId, setCategoryId] = useState("all");
 
-    const { cart, clearCart, getTotals, isSheetOpen, setSheetOpen } =
-        useCartStore();
-    const { subTotal, tax, grandTotal } = getTotals();
+    // Implementasi diskon, tax dan service charge yang telah diatur sesuai kebijakan toko
+    const { data: settingsData } = useStoreSettings(storeSlug);
+    const settings = settingsData?.settings;
+
+    // Contoh setting toko (dari props / hook storeSettings):
+    const taxEnabled = settings?.taxEnabled ?? false;
+    const taxName = settings?.taxName ?? "PPN";
+    const taxRate = settings?.taxRate ?? 0;
+
+    const serviceChargeEnabled = settings?.serviceChargeEnabled ?? false;
+    const serviceChargeRate = settings?.serviceChargeRate ?? 0;
+    const roundingMode = settings?.roundingMode ?? "none";
+    const allowCustomPrice = settings?.allowCustomPrice ?? false;
+    const requireCustomerForOrder = settings?.requireCustomerForOrder ?? false;
+
+    const allowManualDiscount = settings?.allowManualDiscount ?? false;
+    const maxDiscountPercent = settings?.maxDiscountPercent ?? 100;
+
+    const handleDiscount = () => {
+        if (!allowManualDiscount || cart.length === 0) return;
+        setIsDiscountOpen(true);
+    };
+
+    const {
+        cart,
+        clearCart,
+        getTotals,
+        isSheetOpen,
+        setSheetOpen,
+        discountPercent,
+        setDiscountPercent,
+    } = useCartStore();
+    // const { subTotal, discountAmount, grandTotal } = getTotals();
+    const {
+        subTotal,
+        effectiveDiscountPercent,
+        discountAmount,
+        serviceChargeAmount,
+        taxAmount,
+        roundingAmount,
+        grandTotal,
+    } = getTotals({
+        allowManualDiscount,
+        maxDiscountPercent,
+        taxEnabled,
+        taxRate,
+        serviceChargeEnabled,
+        serviceChargeRate,
+        roundingMode,
+    });
+
     const [isPaymentOpen, setIsPaymentOpen] = useState(false);
+    // Tambahkan di state CashierClientView:
+    const [isDiscountOpen, setIsDiscountOpen] = useState(false);
 
     const { data: profileResponse } = useProfile();
     const defaultProfile: ProfileRow = {
@@ -174,7 +227,7 @@ export default function CashierClientView({ storeSlug }: Props) {
                             ref={scrollContainerRef}
                             className="relative flex-1 overflow-y-auto pr-1"
                         >
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 items-start">
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 items-start">
                                 {products.map((product) => (
                                     <ProductCard
                                         key={product.id}
@@ -212,67 +265,77 @@ export default function CashierClientView({ storeSlug }: Props) {
                 </div>
 
                 {/* SIDEBAR KERANJANG (DESKTOP) */}
-                <div className="hidden lg:flex lg:col-span-5 flex-col gap-4 overflow-hidden">
-                    <div className="flex-1 bg-card rounded-xl border shadow-sm p-4 flex flex-col overflow-hidden">
+                <div className="hidden lg:flex lg:col-span-5 flex-col gap-4 overflow-hidden min-h-0">
+                    <div className="flex-1 bg-card rounded-xl border shadow-sm p-4 flex flex-col overflow-hidden min-h-0">
                         <div className="flex items-center justify-between border-b pb-2 mb-2">
                             <span className="font-semibold text-sm flex items-center gap-2">
                                 <ShoppingCart className="h-4 w-4" /> Keranjang (
                                 {cart.reduce((a, c) => a + c.quantity, 0)})
                             </span>
-                            {cart.length > 0 && (
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="text-xs text-destructive h-7"
-                                    onClick={clearCart}
-                                >
-                                    Clear
-                                </Button>
-                            )}
+                            <div>
+                                {allowManualDiscount && cart.length > 0 && (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        disabled={cart.length === 0}
+                                        className="text-xs text-teal-600 h-7 px-2"
+                                        onClick={handleDiscount}
+                                    >
+                                        {discountPercent > 0
+                                            ? "Ubah Diskon"
+                                            : "Atur Diskon"}
+                                    </Button>
+                                )}
+                                {cart.length > 0 && (
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="text-xs text-destructive h-7"
+                                        onClick={clearCart}
+                                    >
+                                        Bersihkan
+                                    </Button>
+                                )}
+                            </div>
                         </div>
                         <div className="flex-1 overflow-y-auto pr-1">
                             {cart.map((item) => (
-                                <CartItemRow key={item.id} item={item} />
+                                <CartItemRow
+                                    key={item.id}
+                                    item={item}
+                                    allowCustomPrice={allowCustomPrice}
+                                />
                             ))}
                         </div>
                     </div>
 
                     <div className="bg-card rounded-xl border shadow-sm p-4 space-y-3">
-                        <div className="flex justify-between items-baseline">
-                            <span className="text-sm text-muted-foreground">
-                                Total Harga
-                            </span>
-                            <span className="text-l font-bold tabular-nums">
-                                Rp {subTotal.toLocaleString("id-ID")}
-                            </span>
+                        <div className="bg-card rounded-xl border shadow-sm p-4 space-y-3">
+                            <CartSummarySection
+                                subTotal={subTotal}
+                                effectiveDiscountPercent={
+                                    effectiveDiscountPercent
+                                }
+                                discountAmount={discountAmount}
+                                serviceChargeEnabled={serviceChargeEnabled}
+                                serviceChargeRate={serviceChargeRate}
+                                serviceChargeAmount={serviceChargeAmount}
+                                taxEnabled={taxEnabled}
+                                taxName={taxName}
+                                taxRate={taxRate}
+                                taxAmount={taxAmount}
+                                roundingAmount={roundingAmount}
+                                grandTotal={grandTotal}
+                            />
+                            <Button
+                                size="lg"
+                                className="w-full font-bold cursor-pointer"
+                                disabled={cart.length === 0}
+                                onClick={() => setIsPaymentOpen(true)}
+                            >
+                                PROSES BAYAR (F2)
+                            </Button>
                         </div>
-                        <div className="flex justify-between items-baseline">
-                            <span className="text-sm text-muted-foreground line-through">
-                                PPN 11%
-                            </span>
-                            <span className="text-l font-black text-pink-500">
-                                Rp {tax.toLocaleString("id-ID")}
-                            </span>
-                        </div>
-                        <div className="flex justify-between items-baseline">
-                            <span className="text-sm font-medium text-muted-foreground">
-                                Total Tagihan
-                            </span>
-                            <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                                Rp {grandTotal.toLocaleString("id-ID")}
-                            </span>
-                        </div>
-                        <Button
-                            size="lg"
-                            className="w-full font-bold cursor-pointer"
-                            disabled={cart.length === 0}
-                            onClick={() => {
-                                console.log(document.activeElement);
-                                setIsPaymentOpen(true);
-                            }}
-                        >
-                            PROSES BAYAR (F2)
-                        </Button>
                     </div>
                 </div>
             </div>
@@ -297,57 +360,79 @@ export default function CashierClientView({ storeSlug }: Props) {
                     </SheetTrigger>
                     <SheetContent
                         side="bottom"
-                        className="h-[80vh] rounded-t-2xl flex flex-col p-4"
+                        className="h-[85dvh] max-h-[85dvh] rounded-t-2xl !flex !flex-col !overflow-hidden p-4 gap-0"
                     >
-                        <SheetHeader className="border-b pb-2 shrink-0">
-                            <div className="flex items-center justify-between">
-                                <SheetTitle className="text-base font-bold flex items-center gap-2">
-                                    Keranjang Belanja
+                        {/* 1. HEADER KERANJANG (Terkunci di atas) */}
+                        <SheetHeader className="border-b pb-2.5 shrink-0 text-left">
+                            <div className="flex items-center justify-between pr-6">
+                                <SheetTitle className="text-sm font-bold flex items-center gap-2">
+                                    <ShoppingCart className="h-4 w-4" />{" "}
+                                    Keranjang (
+                                    {cart.reduce((a, c) => a + c.quantity, 0)})
                                 </SheetTitle>
-                                <SheetDescription>
+                                <div className="flex items-center gap-1">
+                                    {allowManualDiscount && cart.length > 0 && (
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            disabled={cart.length === 0}
+                                            className="text-xs text-teal-600 h-7 px-2"
+                                            onClick={handleDiscount}
+                                        >
+                                            {discountPercent > 0
+                                                ? "Ubah Diskon"
+                                                : "Atur Diskon"}
+                                        </Button>
+                                    )}
                                     {cart.length > 0 && (
                                         <Button
                                             variant="ghost"
                                             size="sm"
-                                            className="text-xs text-destructive h-7"
+                                            className="text-xs text-destructive h-7 px-2"
                                             onClick={clearCart}
                                         >
-                                            Clear
+                                            Bersihkan
                                         </Button>
                                     )}
-                                </SheetDescription>
+                                </div>
                             </div>
+                            <SheetDescription className="sr-only">
+                                Daftar item belanja di keranjang kasir
+                            </SheetDescription>
                         </SheetHeader>
-                        <div className="flex-1 overflow-y-auto">
+
+                        {/* 2. AREA SCROLL ITEM KERANJANG */}
+                        <div
+                            data-vaul-no-drag
+                            className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y py-2 pr-1"
+                        >
                             {cart.map((item) => (
-                                <CartItemRow key={item.id} item={item} />
+                                <CartItemRow
+                                    key={item.id}
+                                    item={item}
+                                    allowCustomPrice={allowCustomPrice}
+                                />
                             ))}
                         </div>
-                        <div className="border-t pt-3 space-y-3 shrink-0">
-                            <div className="flex justify-between items-baseline">
-                                <span className="text-sm text-muted-foreground">
-                                    Total Harga
-                                </span>
-                                <span className="text-l font-black text-gray-500">
-                                    Rp {subTotal.toLocaleString("id-ID")}
-                                </span>
-                            </div>
-                            <div className="flex justify-between items-baseline">
-                                <span className="text-sm text-muted-foreground">
-                                    PPN 11%
-                                </span>
-                                <span className="text-l font-black text-pink-500">
-                                    Rp {tax.toLocaleString("id-ID")}
-                                </span>
-                            </div>
-                            <div className="flex justify-between items-baseline">
-                                <span className="text-sm text-muted-foreground">
-                                    Total Tagihan
-                                </span>
-                                <span className="text-2xl font-black text-emerald-500">
-                                    Rp {grandTotal.toLocaleString("id-ID")}
-                                </span>
-                            </div>
+
+                        {/* 3. RINGKASAN HARGA (Satu wrapper saja, terkunci di bawah) */}
+                        <div className="border-t pt-3 space-y-3 shrink-0 bg-background">
+                            <CartSummarySection
+                                subTotal={subTotal}
+                                effectiveDiscountPercent={
+                                    effectiveDiscountPercent
+                                }
+                                discountAmount={discountAmount}
+                                serviceChargeEnabled={serviceChargeEnabled}
+                                serviceChargeRate={serviceChargeRate}
+                                serviceChargeAmount={serviceChargeAmount}
+                                taxEnabled={taxEnabled}
+                                taxName={taxName}
+                                taxRate={taxRate}
+                                taxAmount={taxAmount}
+                                roundingAmount={roundingAmount}
+                                grandTotal={grandTotal}
+                            />
                             <Button
                                 size="lg"
                                 className="w-full font-bold py-5 rounded-xl"
@@ -367,6 +452,16 @@ export default function CashierClientView({ storeSlug }: Props) {
                 storeSlug={storeSlug}
                 isOpen={isPaymentOpen}
                 onOpenChange={setIsPaymentOpen}
+            />
+
+            <DiscountModal
+                key={isDiscountOpen ? "discount-open" : "discount-closed"}
+                isOpen={isDiscountOpen}
+                onOpenChange={setIsDiscountOpen}
+                subTotal={subTotal}
+                maxDiscountPercent={maxDiscountPercent}
+                currentDiscountPercent={discountPercent}
+                onApplyDiscount={setDiscountPercent}
             />
 
             {/* SECTION DEBUGGING CART (Hapus atau beri komentar jika sudah produksi) */}

@@ -76,7 +76,7 @@ export const storeInvoiceTaxTabSchema = z
             .number({ error: "Tarif pajak harus berupa angka" })
             .min(0, "Tarif pajak minimal 0%")
             .max(100, "Tarif pajak maksimal 100%"),
-        taxInclusive: z.boolean(),
+        // taxInclusive: z.boolean(),
         serviceChargeEnabled: z.boolean(),
         serviceChargeRate: z
             .number({ error: "Biaya layanan harus berupa angka" })

@@ -53,10 +53,17 @@ export async function verifyAndDeductStock(
             );
         }
 
-        // Hitung Subtotal (Menggunakan harga asli Server bertipe numeric/string)
-        const priceNum = Number(dbItem.price);
-        const itemSubtotal = priceNum * cartItem.quantity;
-        calculatedSubtotal += itemSubtotal;
+        let itemSubtotal = 0;
+        const originalPrice = Number(dbItem.price);
+        // Jika kasir mengubah harga item pada keranjang
+        if (cartItem.isCustomPrice) {
+            itemSubtotal = cartItem.price * cartItem.quantity;
+            calculatedSubtotal += itemSubtotal;
+        } else {
+            // Hitung Subtotal (Menggunakan harga asli Server bertipe numeric/string)
+            itemSubtotal = originalPrice * cartItem.quantity;
+            calculatedSubtotal += itemSubtotal;
+        }
 
         // UPDATE STOK LANGSUNG (Menggunakan TX yang sama)
         await tx
@@ -71,7 +78,9 @@ export async function verifyAndDeductStock(
             productName: dbItem.productName,
             productMerk: dbItem.productMerk,
             variantSku: dbItem.sku,
-            price: priceNum,
+            price: cartItem.isCustomPrice ? cartItem.price : originalPrice, // Jika harga diubah gunakan nilai dari cart
+            originalPrice: originalPrice,
+            isCustomPrice: cartItem.isCustomPrice,
             quantity: cartItem.quantity,
             subtotal: itemSubtotal,
         });

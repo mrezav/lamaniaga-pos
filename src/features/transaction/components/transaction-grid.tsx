@@ -1,4 +1,3 @@
-import React from "react";
 import {
     User,
     Receipt,
@@ -22,6 +21,7 @@ import Link from "next/link";
 interface TransactionGridProps {
     storeSlug: string;
     transactions: TransactionWithItems[];
+    currencyCode: string;
 }
 
 // 2. HELPER UNTUK MENDAPATKAN BADGE STATUS PEMBAYARAN YANG ELEGAN
@@ -123,6 +123,7 @@ const getStatusTheme = (status: string) => {
 export function TransactionGrid({
     storeSlug,
     transactions,
+    currencyCode,
 }: TransactionGridProps) {
     if (!transactions || transactions.length === 0) {
         return (
@@ -250,7 +251,10 @@ export function TransactionGrid({
                                     Total Tagihan
                                 </span>
                                 <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white font-mono">
-                                    Rp {formatCurrency(tx.totalAmount, "id-ID")}
+                                    {formatCurrency(
+                                        tx.totalAmount,
+                                        currencyCode,
+                                    )}
                                 </span>
                             </div>
 

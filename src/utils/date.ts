@@ -66,6 +66,10 @@ export const formatters = {
         dateStyle: "medium",
     }),
 
+    dateFull: new Intl.DateTimeFormat("id-ID", {
+        dateStyle: "full",
+    }),
+
     dateTime: new Intl.DateTimeFormat("id-ID", {
         dateStyle: "short",
         timeStyle: "short",

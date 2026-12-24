@@ -143,8 +143,7 @@ export async function createProductAction(
 
         return { success: true };
     } catch (error: unknown) {
-        console.error(getErrorMessage(error));
         // Tambahkan catch block agar penanganan error asinkronus lebih aman
-        return { success: false, error: "terjadi kesalahan internal" };
+        return { success: false, error: getErrorMessage(error) };
     }
 }

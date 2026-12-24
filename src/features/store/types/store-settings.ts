@@ -1,8 +1,4 @@
-export type RoundingMode =
-    | "none"
-    | "nearest_100"
-    | "nearest_500"
-    | "nearest_1000";
+import { RoundingMode } from "@/utils/calculation";
 
 export type InvoiceResetPeriod = "never" | "daily" | "monthly" | "yearly";
 
@@ -34,7 +30,7 @@ export interface StoreSettings {
     taxEnabled: boolean;
     taxName: string;
     taxRate: number; // Di-map dari DB: Number(row.taxRate ?? 11)
-    taxInclusive: boolean;
+    // taxInclusive: boolean;
     serviceChargeEnabled: boolean;
     serviceChargeRate: number; // Di-map dari DB: Number(row.serviceChargeRate ?? 0)
     roundingMode: RoundingMode;

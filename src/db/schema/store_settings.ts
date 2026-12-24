@@ -10,12 +10,10 @@ import {
 } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import { stores } from "./stores";
-import {
-    InvoiceResetPeriod,
-    RoundingMode,
-} from "@/features/store/types/store-settings";
+import { InvoiceResetPeriod } from "@/features/store/types/store-settings";
 import { DEFAULT_CURRENCY, DEFAULT_TIMEZONE } from "@/types";
 import { users } from "./users";
+import { RoundingMode } from "@/utils/calculation";
 
 export const storeSettings = pgTable("store_settings", {
     id: uuid().defaultRandom().primaryKey().notNull(), // Primary key unik pengaturan toko
@@ -34,7 +32,6 @@ export const storeSettings = pgTable("store_settings", {
     taxRate: numeric("tax_rate", { precision: 5, scale: 2 })
         .default("11.00")
         .notNull(), // Tarif pajak dalam persen (0.00 - 100.00)
-    taxInclusive: boolean("tax_inclusive").default(false).notNull(), // True jika harga katalog sudah termasuk pajak
     serviceChargeEnabled: boolean("service_charge_enabled")
         .default(false)
         .notNull(), // Aktif/nonaktif biaya layanan tambahan

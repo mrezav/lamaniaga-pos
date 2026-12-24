@@ -8,7 +8,7 @@ import { StoreAndSettings } from "../types/store-settings";
 export type StoreSettingsInsert = typeof storeSettings.$inferInsert;
 export type StoreUpdateValues = Partial<typeof stores.$inferInsert>;
 
-export async function findStoreAndSettingsById(
+export async function findStoreAndSettingsByStoreId(
     storeId: string,
 ): Promise<StoreAndSettings | null> {
     const result = await db.query.stores.findFirst({
@@ -22,4 +22,10 @@ export async function findStoreAndSettingsById(
 
     const { settings, ...storeRow } = result;
     return mapToStoreSettingsBundle(storeRow, settings);
+}
+
+export async function findStoreSettingsByStoreId(storeId: string) {
+    return db.query.storeSettings.findFirst({
+        where: eq(storeSettings.storeId, storeId),
+    });
 }

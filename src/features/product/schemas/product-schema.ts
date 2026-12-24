@@ -1,9 +1,5 @@
-import { X } from "lucide-react";
 import { z } from "zod";
-
-// Konfigurasi batasan validasi
-const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB dalam bytes
-const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE } from "@/types";
 
 export const productVariantSchema = z.object({
     // KUNCI: Jadikan ID opsional dan nullable
@@ -57,7 +53,7 @@ export const productSchema = z.object({
                 !file ||
                 !(file instanceof File) ||
                 file.size === 0 ||
-                ACCEPTED_IMAGE_TYPES.includes(file.type),
+                ALLOWED_MIME_TYPES.includes(file.type),
             "Format gambar harus berupa .jpg, .jpeg, .png, atau .webp.",
         )
         .optional()

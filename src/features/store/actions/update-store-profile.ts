@@ -8,7 +8,7 @@ import {
 import { getErrorMessage } from "@/utils";
 import { checkPermission } from "@/lib/permission";
 import { UserAction } from "@/types";
-import { updateStoreProfileRepo } from "../repositories/update-store-profile";
+import { upsertStoreProfile } from "../repositories/update-store-profile";
 import { revalidatePath } from "next/cache";
 
 export async function updateStoreProfileAction(
@@ -30,7 +30,7 @@ export async function updateStoreProfileAction(
             };
         }
 
-        const result = await updateStoreProfileRepo(
+        const result = await upsertStoreProfile(
             userId,
             store.id,
             validatedFields.data,

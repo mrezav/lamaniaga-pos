@@ -13,6 +13,7 @@ export const useProductMutations = (storeSlug: string) => {
             // Kondisi saat terjadi error internal
             if (!response.success && response.error) {
                 throw new Error(response.error);
+                console.log(response.error);
             }
             // error validasi akan tetap di return
             return response;

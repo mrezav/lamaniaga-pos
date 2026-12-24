@@ -21,7 +21,11 @@ export async function uploadStoreMediaAction(
 
         const store = await getStoreBySlug(storeSlug);
 
-        await checkPermission(store.id, "store", UserAction.EDIT);
+        const { userId } = await checkPermission(
+            store.id,
+            "store",
+            UserAction.EDIT,
+        );
 
         const file = formData.get("file");
         const mediaType = formData.get("type");
@@ -55,7 +59,7 @@ export async function uploadStoreMediaAction(
             throw new Error("Gagal mendapatkan URL gambar setelah upload.");
         }
 
-        await updateStoreMediaUrl(store.id, mediaType, newUrl);
+        await updateStoreMediaUrl(userId, store.id, mediaType, newUrl);
 
         if (previousUrl && previousUrl !== newUrl) {
             await deleteFileBulk([previousUrl]).catch((err) => {

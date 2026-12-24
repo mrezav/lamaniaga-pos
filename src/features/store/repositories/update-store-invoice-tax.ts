@@ -28,7 +28,7 @@ export async function upsertStoreInvoiceTax(
     const client = tx || db;
     const values = {
         taxEnabled: data.taxEnabled,
-        taxname: data.taxName,
+        taxName: data.taxName,
         taxRate: data.taxRate.toFixed(2),
         taxInclusive: data.taxInclusive,
         serviceChargeEnabled: data.serviceChargeEnabled,
