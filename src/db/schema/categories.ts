@@ -30,7 +30,10 @@ export const categories = pgTable(
         })
             .defaultNow()
             .$onUpdate(() => sql`now()`),
-        deletedAt: timestamp("deleted_at"),
+        deletedAt: timestamp("deleted_at", {
+            withTimezone: true,
+            mode: "string",
+        }),
         modifiedBy: uuid("modified_by").references(() => users.id, {
             onDelete: "set null",
         }),

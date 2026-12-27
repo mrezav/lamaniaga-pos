@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ProductCardItem, ProductVariantItem } from "@/features/product/types";
 import { formatIDR } from "@/utils";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
 interface ProductCardProps {

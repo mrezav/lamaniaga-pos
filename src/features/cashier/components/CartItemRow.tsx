@@ -46,8 +46,8 @@ export function CartItemRow({ allowCustomPrice, item }: CartItemRowProps) {
                     {/* <span className="text-xs">({item.sku})</span> */}
                 </span>
             </div>
-            <div className="flex items-center gap-2">
-                <div className="flex items-center gap-2">
+            <div className="flex items-center">
+                <div className="flex items-center">
                     <div className="flex items-center border rounded-lg bg-muted/50 overflow-hidden">
                         {/* Tombol Minus */}
                         <Button

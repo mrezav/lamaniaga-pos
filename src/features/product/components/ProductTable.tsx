@@ -14,13 +14,16 @@ import { DeleteConfirmDialog } from "@/components/shared/DeleteConfirmDialog";
 import { ProductListItem } from "../types";
 import EmptySection from "@/components/shared/EmptySection";
 import { formatDate, formatters } from "@/utils/date";
-import { formatIDR } from "@/utils/currency";
-interface Props {
+import { formatCurrency } from "@/utils/currency";
+import { StoreSettings } from "@/features/store/types/store-settings";
+import { DEFAULT_CURRENCY } from "@/types";
+interface ProductTableProps {
     items: ProductListItem[];
     numberList: (index: number) => number;
     handleEdit: (id: string) => void;
     handleDelete: (id: string) => void;
     isDeleting: boolean;
+    settings: StoreSettings | null;
 }
 export default function ProductTable({
     items,
@@ -28,24 +31,30 @@ export default function ProductTable({
     handleEdit,
     handleDelete,
     isDeleting,
-}: Props) {
+    settings,
+}: ProductTableProps) {
     if (items.length < 1) {
         return <EmptySection></EmptySection>;
     }
+    const currencyCode = settings?.currencyCode ?? DEFAULT_CURRENCY;
     return (
         <div className="rounded-md bg-card min-h-10 flex flex-col justify-between">
             <div className="rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden">
                 <Table>
-                    <TableHeader>
+                    <TableHeader className="font-bold bg-sky-400 dark:bg-sky-500">
                         <TableRow>
-                            <TableHead className="text-center">#</TableHead>
+                            <TableHead className="w-12 text-center">
+                                #
+                            </TableHead>
                             <TableHead>Nama</TableHead>
                             <TableHead>Merk</TableHead>
                             <TableHead>Kategori</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead>Dibuat</TableHead>
                             <TableHead>Harga</TableHead>
-                            <TableHead>Aksi</TableHead>
+                            <TableHead className="w-64 text-center">
+                                Aksi
+                            </TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -83,11 +92,14 @@ export default function ProductTable({
 
                                         // 4. Jika harga min dan max sama, tampilkan satu harga saja. Jika beda, tampilkan range.
                                         return minPrice === maxPrice
-                                            ? formatIDR(minPrice)
-                                            : `${formatIDR(minPrice)} ~ ${formatIDR(maxPrice)}`;
+                                            ? formatCurrency(
+                                                  minPrice,
+                                                  currencyCode,
+                                              )
+                                            : `${formatCurrency(minPrice, currencyCode)} ~ ${formatCurrency(maxPrice, currencyCode)}`;
                                     })()}
                                 </TableCell>
-                                <TableCell>
+                                <TableCell className="text-center">
                                     <Button
                                         className="rounded-lg bg-amber-400 hover:bg-amber-500 hover:cursor-pointer text-white"
                                         variant="ghost"

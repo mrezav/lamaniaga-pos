@@ -95,7 +95,6 @@ export function TransactionDetail({
                     : 1;
                 note = `Pembayaran cicilan ke-${seq}`;
             }
-            console.log(">>>", note);
             const payload: usePaymentRequest = {
                 storeSlug: storeSlug,
                 transactionId: tx.id,
@@ -109,7 +108,6 @@ export function TransactionDetail({
 
             // if (mutate) mutate(); // Refresh data transaksi agar sisa tagihan terupdate otomatis
         } catch (error) {
-            console.error(error);
             toast.error("Terjadi kesalahan, silakan coba lagi");
         }
     };
@@ -117,33 +115,20 @@ export function TransactionDetail({
     return (
         <div className="max-w-7xl mx-auto space-y-6">
             {/* ─── HEADER BAR & ACTIONS ─── */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-3">
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        asChild
-                        className="rounded-xl h-10 w-10 shrink-0"
-                    >
-                        <Link href={`/stores/${storeSlug}/transactions`}>
-                            <ArrowLeft className="h-4 w-4" />
-                        </Link>
-                    </Button>
                     <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                             <h1 className="text-lg md:text-xl font-bold tracking-tight text-slate-900 dark:text-white break-all">
                                 {tx.invoiceNumber}
                             </h1>
-                            <Badge
-                                variant="outline"
-                                className={`rounded-full font-bold text-[11px] px-2.5 py-0.5 flex items-center gap-1 shrink-0 ${status.className}`}
-                            >
-                                {status.icon} <span>{status.label}</span>
-                            </Badge>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-0.5 font-mono">
-                            ID: {tx.id}
-                        </p>
+                        <Badge
+                            variant="outline"
+                            className={`rounded-full font-bold text-[11px] px-2.5 py-0.5 flex items-center gap-1 shrink-0 ${status.className}`}
+                        >
+                            {status.icon} <span>{status.label}</span>
+                        </Badge>
                     </div>
                 </div>
 
@@ -367,6 +352,18 @@ export function TransactionDetail({
                                     {tx.cashierName}
                                 </span>
                             </div>
+                            <hr className="border-t border-border/60" />
+                            {tx.customerId && (
+                                <div className="flex justify-between items-center text-slate-600 dark:text-slate-300">
+                                    <span className="flex items-center gap-1 text-slate-400 font-medium">
+                                        <User className="h-3.5 w-3.5" />{" "}
+                                        Pelanggan
+                                    </span>
+                                    <span className="font-bold">
+                                        {tx.customerName}
+                                    </span>
+                                </div>
+                            )}
                             {/* {tx.isInstallment && (
                                 <div className="flex justify-between items-center text-slate-600 dark:text-slate-300 border-t border-slate-200/50 dark:border-slate-800/50 pt-2">
                                     <span className="flex items-center gap-1 text-slate-400 font-medium">

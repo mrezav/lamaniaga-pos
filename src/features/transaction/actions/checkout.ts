@@ -12,6 +12,8 @@ import { PaymentMethod, PaymentStatus } from "@/db/schema";
 import { findStoreSettingsByStoreId } from "@/features/store/repositories/find-store-settings";
 import { calculateTotals } from "@/utils/calculation";
 import { mapToStoreSettings } from "@/features/store/repositories/map-to-store-settings";
+import { verifyAuth } from "@/lib/auth";
+import { findCustomerByIdAndStoreId } from "@/features/customers/repositories/find-one";
 
 // TODO: SISTEM PAJAK DINAMIS
 export async function checkoutAction(
@@ -19,6 +21,7 @@ export async function checkoutAction(
     payload: CheckoutRequest,
 ) {
     try {
+        verifyAuth();
         const store = await getStoreBySlug(storeSlug);
         const { userId } = await checkPermission(
             store.id,
@@ -28,6 +31,32 @@ export async function checkoutAction(
 
         const settings = await findStoreSettingsByStoreId(store.id);
         const settingsData = mapToStoreSettings(store.id, settings);
+
+        // Lakukan Get Data Customer
+        const rawCustomerId = payload.customerId?.trim() || null;
+        let customerId: string | null = null;
+        let customerName: string | null = null;
+        let customerPhone: string | null = null;
+        if (rawCustomerId) {
+            const customer = await findCustomerByIdAndStoreId(
+                rawCustomerId,
+                store.id,
+            );
+
+            if (!customer) {
+                throw new Error("Data pelanggan tidak ditemukan");
+            }
+
+            customerId = customer.id;
+            customerName = customer.name;
+            customerPhone = customer.phone;
+
+            // console.log("CHECK CUSTOMER:", {
+            //     rawCustomerId,
+            //     customerName,
+            //     customerPhone,
+            // });
+        }
 
         const result = await db.transaction(async (tx) => {
             // STEP 1: Validasi harga, cek stok, dan POTONG STOK langsung (Hanya 1x Query Join)
@@ -89,6 +118,9 @@ export async function checkoutAction(
                     paymentStatus: paymentStatus,
                     isInstallment: payload.isInstallment,
                     cashierName: payload.cashierName,
+                    customerId: customerId,
+                    customerName: customerName,
+                    customerPhone: customerPhone,
                     paymentMethod: payload.paymentMethod as PaymentMethod,
                     amountPaid: payload.cashAmount,
                     items: stockProcess.items, // <-- Menggunakan data hasil join di repository stock

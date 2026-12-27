@@ -46,7 +46,6 @@ export function useCategoryList(storeSlug: string) {
         queryKey: ["category-list", storeSlug],
         queryFn: async () => {
             const result = await getCategoryListAction(storeSlug);
-            console.log(result);
             if (!result.success) {
                 throw new Error(result.error);
             }

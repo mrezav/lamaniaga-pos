@@ -18,10 +18,13 @@ import { toast } from "sonner";
 import { useCheckoutMutation } from "@/features/transaction/hooks/use-checkout";
 import { ProfileRow } from "@/db/schema";
 import { useStoreSettings } from "@/features/store/hooks/use-store-settings";
+import { formatCurrency } from "@/utils";
+import { CustomerSelector } from "@/features/customers/components/CustomerSelector";
 
 interface PaymentModalProps {
     profile: ProfileRow;
     storeSlug: string;
+    currencyCode: string;
     isOpen: boolean;
     onOpenChange: (open: boolean) => void;
 }
@@ -29,10 +32,12 @@ interface PaymentModalProps {
 export function PaymentModal({
     profile,
     storeSlug,
+    currencyCode,
     isOpen,
     onOpenChange,
 }: PaymentModalProps) {
-    const { cart, getTotals, clearCart, setSheetOpen } = useCartStore();
+    const { cart, getTotals, clearCart, setSheetOpen, selectedCustomer } =
+        useCartStore();
     const { data: settingsData } = useStoreSettings(storeSlug);
     const settings = settingsData?.settings;
 
@@ -92,6 +97,7 @@ export function PaymentModal({
         try {
             const payload = {
                 cashierName: profile.fullName,
+                customerId: selectedCustomer?.id ?? null,
                 cart,
                 isInstallment,
                 paymentMethod: "cash",
@@ -146,24 +152,8 @@ export function PaymentModal({
                         TOTAL TAGIHAN
                     </span>
                     <h2 className="text-4xl font-black text-emerald-500 mt-0.5 tabular-nums">
-                        Rp {grandTotal.toLocaleString("id-ID")}
+                        {formatCurrency(grandTotal, currencyCode)}
                     </h2>
-                    {/* {(discountAmount > 0 ||
-                        serviceChargeAmount > 0 ||
-                        taxAmount > 0 ||
-                        roundingAmount !== 0) && (
-                        <p className="text-xs text-muted-foreground mt-1 tabular-nums">
-                            Subtotal Rp {subTotal.toLocaleString("id-ID")}
-                            {discountAmount > 0 &&
-                                ` • Diskon -Rp ${discountAmount.toLocaleString("id-ID")}`}
-                            {serviceChargeAmount > 0 &&
-                                ` • Service Rp ${serviceChargeAmount.toLocaleString("id-ID")}`}
-                            {taxAmount > 0 &&
-                                ` • ${settings?.taxName ?? "Pajak"} Rp ${taxAmount.toLocaleString("id-ID")}`}
-                            {roundingAmount !== 0 &&
-                                ` • Pembulatan ${roundingAmount > 0 ? "+" : "-"}Rp ${Math.abs(roundingAmount).toLocaleString("id-ID")}`}
-                        </p>
-                    )} */}
                 </div>
 
                 <div className="space-y-2">
@@ -235,7 +225,8 @@ export function PaymentModal({
                                 <span
                                     className={`text-lg font-black tabular-nums ${cashBack >= 0 ? "text-emerald-500" : "text-destructive"}`}
                                 >
-                                    Rp {cashBack.toLocaleString("id-ID")}
+                                    {/* Rp {cashBack.toLocaleString("id-ID")} */}
+                                    {formatCurrency(cashBack, currencyCode)}
                                 </span>
                             </div>
                         </div>
@@ -252,7 +243,7 @@ export function PaymentModal({
                                     id="dp-input"
                                     type="number"
                                     value={cashAmount === 0 ? "" : cashAmount}
-                                    placeholder="Ketik 0 jika tanpa DP..."
+                                    placeholder="Kosongkan jika tanpa DP"
                                     className="text-lg font-bold py-5 text-amber-600 focus-visible:ring-amber-500"
                                     onChange={(e) =>
                                         setCashAmount(
@@ -266,11 +257,17 @@ export function PaymentModal({
                                     Sisa Piutang:
                                 </span>
                                 <span className="text-lg font-black text-amber-600 tabular-nums">
-                                    Rp {remainingDebt.toLocaleString("id-ID")}
+                                    {formatCurrency(
+                                        remainingDebt,
+                                        currencyCode,
+                                    )}
                                 </span>
                             </div>
                         </div>
                     )}
+                </div>
+                <div className="pt-2 border-t">
+                    <CustomerSelector storeSlug={storeSlug}></CustomerSelector>
                 </div>
 
                 <Button

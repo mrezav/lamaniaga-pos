@@ -1,16 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { Banknote, BoxIcon, Coins, HandCoins, ShoppingBag } from "lucide-react";
+import { Banknote, BoxIcon, HandCoins, ShoppingBag } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/utils/currency";
-import type { ReportDateRange, ReportSummaryData } from "../types";
+import type { ReportSummaryData } from "../types";
 import { useReportSummary } from "../hooks/use-report-summary";
+import { ReportDateRange } from "@/utils";
 
 interface SummaryCardProps {
     storeSlug: string;
     dateRange: ReportDateRange;
+    currencyCode: string;
 }
 
 type MetricCardId = "omzet" | "cashin" | "transaction" | "productsold";
@@ -50,17 +52,6 @@ const METRIC_CARD_CONFIGS: MetricCardConfig[] = [
             "bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300",
         icon: HandCoins,
     },
-    // {
-    //     id: "average",
-    //     label: "Rata-rata Transaksi",
-
-    //     heroTileClass:
-    //         "bg-teal-600 text-white shadow-sm shadow-teal-600/25 dark:bg-teal-500 dark:text-slate-950",
-    //     activeBorderClass: "border-teal-500 bg-teal-500/[0.04]",
-    //     tagClass:
-    //         "bg-teal-500/10 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300",
-    //     icon: Coins,
-    // },
     {
         id: "transaction",
         label: "Jumlah Transaksi",
@@ -83,14 +74,17 @@ const METRIC_CARD_CONFIGS: MetricCardConfig[] = [
     },
 ];
 
-function mapSummaryToCards(data?: ReportSummaryData): MetricCardItem[] {
+function mapSummaryToCards(
+    data?: ReportSummaryData,
+    currencyCode?: string,
+): MetricCardItem[] {
     const metricsById: Record<
         MetricCardId,
         { value: string; subValue: string }
     > = {
         omzet: {
             value: data
-                ? `Rp ${formatCurrency(String(data.totalRevenue), "id-ID")}`
+                ? `${formatCurrency(data.totalRevenue, currencyCode)}`
                 : "—",
             subValue: data
                 ? `Total Nominal Transaksi`
@@ -98,7 +92,7 @@ function mapSummaryToCards(data?: ReportSummaryData): MetricCardItem[] {
         },
         cashin: {
             value: data
-                ? `Rp ${formatCurrency(String(data.totalCashIn), "id-ID")}`
+                ? `${formatCurrency(data.totalCashIn, currencyCode)}`
                 : "—",
             subValue: data
                 ? `Nota baru Rp ${formatCurrency(String(data.cashInFromCurrentRange), "id-ID")} ·  lama Rp ${formatCurrency(String(data.cashInFromPreviousRange), "id-ID")}`
@@ -106,7 +100,7 @@ function mapSummaryToCards(data?: ReportSummaryData): MetricCardItem[] {
         },
         transaction: {
             value: data
-                ? `${formatCurrency(String(data.totalTransactionsCount), "id-ID")} Transaksi`
+                ? `${formatCurrency(data.totalTransactionsCount, currencyCode)} Transaksi`
                 : "—",
             subValue: data
                 ? `${data.cashTransactionsCount} Tunai · ${data.installmentTransactionsCount} Cicilan`
@@ -129,14 +123,21 @@ function mapSummaryToCards(data?: ReportSummaryData): MetricCardItem[] {
         ...metricsById[config.id],
     }));
 }
-export function SummaryCard({ storeSlug, dateRange }: SummaryCardProps) {
+export function SummaryCard({
+    storeSlug,
+    dateRange,
+    currencyCode,
+}: SummaryCardProps) {
     const [focusedId, setFocusedId] = React.useState<MetricCardId>("omzet");
     const { data, isPending, isError, error, refetch } = useReportSummary(
         storeSlug,
         dateRange,
     );
 
-    const cards = React.useMemo(() => mapSummaryToCards(data), [data]);
+    const cards = React.useMemo(
+        () => mapSummaryToCards(data, currencyCode),
+        [data],
+    );
 
     if (isError) {
         return (

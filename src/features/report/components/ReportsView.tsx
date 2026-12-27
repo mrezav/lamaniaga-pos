@@ -12,17 +12,24 @@ import { CashierSection } from "./CashierSection";
 import { CategorySection } from "./CategorySection";
 import { TopProductChart } from "./ChartTopProduct";
 import { ChartTrendIncome } from "./ChartTrendIncome";
+import {
+    StoreAndSettings,
+    StoreSettings,
+} from "@/features/store/types/store-settings";
+import { DEFAULT_CURRENCY } from "@/types";
 
 interface ReportsViewProps {
     storeSlug: string;
+    settings: StoreSettings | null;
 }
 
 const DEFAULT_PRESET: Exclude<ReportPreset, "custom"> = "7d";
 
-export function ReportsView({ storeSlug }: ReportsViewProps) {
+export function ReportsView({ storeSlug, settings }: ReportsViewProps) {
     const [dateRange, setDateRange] = useState<ReportDateRange>(() =>
         getDateRangeByPreset(DEFAULT_PRESET),
     );
+    const currencyCode = settings?.currencyCode ?? DEFAULT_CURRENCY;
 
     const handlePresetChange = (preset: ReportPreset) => {
         if (preset === "custom") {
@@ -71,7 +78,11 @@ export function ReportsView({ storeSlug }: ReportsViewProps) {
                 />
 
                 {/* Teruskan dateRange ke masing-masing section */}
-                <SummaryCard storeSlug={storeSlug} dateRange={dateRange} />
+                <SummaryCard
+                    storeSlug={storeSlug}
+                    dateRange={dateRange}
+                    currencyCode={currencyCode}
+                />
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <CashierSection
                         storeSlug={storeSlug}

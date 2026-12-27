@@ -47,6 +47,12 @@ export const PERMISSIONS = {
         delete: ["owner", "manager"],
         view: ["owner", "manager", "cashier"],
     },
+    customer: {
+        create: ["owner", "manager", "cashier"],
+        edit: ["owner", "manager"],
+        delete: ["owner", "manager"],
+        view: ["owner", "manager", "cashier"],
+    },
     // Anda bisa menambahkan resource lain (seperti 'product' atau 'supplier') di sini nanti
 } as const;
 

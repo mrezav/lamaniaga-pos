@@ -11,7 +11,7 @@ import {
     numeric,
     pgPolicy,
 } from "drizzle-orm/pg-core";
-import { stores, users, productVariants } from "@/db/schema";
+import { stores, users, productVariants, customers } from "@/db/schema";
 import { relations, sql } from "drizzle-orm";
 
 // Pastikan relasi tabel eksternal ini di-import dengan benar
@@ -54,8 +54,9 @@ export const transactions = pgTable(
         storeId: uuid("store_id"),
         userId: uuid("user_id"),
         cashierName: text("cashier_name").notNull(),
-        buyerName: text("buyer_name"),
-        buyerPhone: text("buyer_phone_number"),
+        customerId: uuid("customer_id"),
+        customerName: text("customer_name"),
+        customerPhone: text("customer_phone"),
         invoiceNumber: text("invoice_number").notNull(),
 
         // Komponen Perhitungan Keuangan
@@ -120,6 +121,11 @@ export const transactions = pgTable(
             foreignColumns: [users.id],
             name: "transactions_user_id_fkey",
         }).onDelete("restrict"),
+        foreignKey({
+            columns: [table.customerId],
+            foreignColumns: [customers.id],
+            name: "transactions_customer_id_fkey",
+        }).onDelete("set null"),
 
         unique("transactions_store_id_transaction_number_unique").on(
             table.storeId,

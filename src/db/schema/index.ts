@@ -6,3 +6,4 @@ export * from "./products";
 export * from "./store_members";
 export * from "./transactions";
 export * from "./store_settings";
+export * from "./customers";

@@ -38,6 +38,9 @@ export interface CreateTransactionInput {
     isInstallment: boolean;
     dueDate?: string | null;
     cashierName: string;
+    customerId?: string | null;
+    customerName?: string | null;
+    customerPhone?: string | null;
     paymentMethod: PaymentMethod;
     amountPaid: number;
     items: CreateTransactionItemInput[];
@@ -74,6 +77,9 @@ export async function createCheckoutInvoice(
                 isInstallment: input.isInstallment,
                 dueDate: input.dueDate,
                 cashierName: input.cashierName,
+                customerId: input.customerId,
+                customerName: input.customerName,
+                customerPhone: input.customerPhone,
             })
             .returning({ id: transactions.id });
 

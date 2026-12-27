@@ -23,7 +23,7 @@ export default async function InvoicesPage({ params }: Props) {
     const settings = response.success ? response.data.settings : null;
 
     // currencyCode berisi kode ISO seperti "IDR", "USD"
-    const currencyCode = settings?.currencyCode ?? DEFAULT_CURRENCY;
+    // const currencyCode = settings?.currencyCode ?? DEFAULT_CURRENCY;
 
     return (
         <div className="bg-white p-8 md:p-12 rounded-[2rem] border border-slate-200/60 shadow-sm flex flex-col min-h-105 space-y-6 w-full">
@@ -42,7 +42,7 @@ export default async function InvoicesPage({ params }: Props) {
                 <TransactionList
                     storeId={store.id}
                     storeSlug={storeSlug}
-                    currencyCode={currencyCode}
+                    settings={settings}
                 ></TransactionList>
             </div>
         </div>
