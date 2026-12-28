@@ -1,3 +1,5 @@
+"use client";
+
 export function TransactionItems({
     items,
 }: {

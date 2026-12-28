@@ -82,7 +82,7 @@ export function CategoryForm({
                         }
                     >
                         <ArrowLeft className="h-4 w-4 mr-2" />
-                        Kembali ke List Kategori
+                        Kembali ke Daftar Kategori
                     </Button>
                 </div>
             </div>

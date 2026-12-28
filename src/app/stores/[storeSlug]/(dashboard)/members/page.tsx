@@ -41,7 +41,7 @@ export default async function StoreCodePage({ params }: StoreCodePageProps) {
                 {/* Left Column: Code Manager */}
                 <div className="lg:col-span-1 space-y-6">
                     <StoreCodeManager
-                        storeId={data ? data.id : ""}
+                        storeSlug={storeSlug}
                         initialCode={data ? data.joinCode : ""}
                     />
                 </div>

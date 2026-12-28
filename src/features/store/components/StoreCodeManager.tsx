@@ -6,19 +6,22 @@ import { useToastStore } from "@/state/useToastStore";
 import { Button } from "@/components/ui/button";
 import { Copy, Check, QrCode, RefreshCw, Loader2 } from "lucide-react";
 import { generateJoinCodeAction } from "../actions/generate-code";
+import { useGenerateJoinCodeMutations } from "../hooks/use-generate-join-code";
 
 interface StoreCodeManagerProps {
-    storeId: string;
+    storeSlug: string;
     initialCode: string | null;
 }
 
 export function StoreCodeManager({
-    storeId,
+    storeSlug,
     initialCode,
 }: StoreCodeManagerProps) {
     const { showToast } = useToastStore();
     const [code, setCode] = useState(initialCode);
     const [isCopied, setIsCopied] = useState(false);
+    const { mutateAsync: generateCode, isPending: isPending } =
+        useGenerateJoinCodeMutations(storeSlug);
 
     // Copy code to clipboard logic
     const handleCopy = async () => {
@@ -40,27 +43,34 @@ export function StoreCodeManager({
         }
     };
 
+    const handleGenerateCode = async () => {
+        const result = await generateCode();
+        if (result.success) {
+            setCode(result.data ?? null);
+        }
+    };
+
     // TanStack Query Mutation to generate join code
-    const mutation = useMutation({
-        mutationFn: async () => {
-            const result = await generateJoinCodeAction(storeId);
-            if (!result.success) {
-                throw new Error(result.error);
-            }
-            return result;
-        },
-        onSuccess: (data) => {
-            if (data.joinCode) {
-                setCode(data.joinCode);
-            }
-            showToast("Kode bergabung toko berhasil diperbarui!", "success");
-        },
-        onError: (error: unknown) => {
-            const message =
-                error instanceof Error ? error.message : String(error);
-            showToast(message || "Gagal memperbarui kode toko.", "error");
-        },
-    });
+    // const mutation = useMutation({
+    //     mutationFn: async () => {
+    //         const result = await generateJoinCodeAction(storeId);
+    //         if (!result.success) {
+    //             throw new Error(result.error);
+    //         }
+    //         return result;
+    //     },
+    //     onSuccess: (data) => {
+    //         if (data.joinCode) {
+    //             setCode(data.joinCode);
+    //         }
+    //         showToast("Kode bergabung toko berhasil diperbarui!", "success");
+    //     },
+    //     onError: (error: unknown) => {
+    //         const message =
+    //             error instanceof Error ? error.message : String(error);
+    //         showToast(message || "Gagal memperbarui kode toko.", "error");
+    //     },
+    // });
 
     return (
         <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-lg shadow-slate-100/40 space-y-6">
@@ -104,11 +114,11 @@ export function StoreCodeManager({
 
             {/* Generate Button */}
             <Button
-                onClick={() => mutation.mutate()}
-                disabled={mutation.isPending}
+                onClick={handleGenerateCode}
+                disabled={isPending}
                 className="w-full h-12 rounded-2xl font-bold bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center gap-2 text-sm shadow-md shadow-slate-900/10"
             >
-                {mutation.isPending ? (
+                {isPending ? (
                     <>
                         <Loader2 className="w-4 h-4 animate-spin" />
                         <span>Memproses...</span>

@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { setActiveStoreAction } from "@/features/store/services/store-actions";
 import { useToastStore } from "@/state/useToastStore";
 import { Store, ArrowRight, Loader2 } from "lucide-react";
 import { StoreRow } from "@/db/schema";
 import { useStores } from "../hooks/use-stores";
+import { setActiveStore } from "../actions/set-active-store";
 
 export function StoreSelector() {
     const router = useRouter();
@@ -20,7 +20,7 @@ export function StoreSelector() {
         setSelectedId(store.id);
 
         try {
-            const result = await setActiveStoreAction(store.id);
+            const result = await setActiveStore(store.id);
             if (!result.success) {
                 throw new Error(result.error);
             }

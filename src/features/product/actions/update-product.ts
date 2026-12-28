@@ -10,7 +10,7 @@ import { findProductById } from "../repositories";
 import { deleteFileBulk, uploadFile } from "@/lib/storage";
 import { revalidatePath } from "next/cache";
 
-export async function updateproductAction(
+export async function updateProductAction(
     formData: FormData,
     storeSlug: string,
 ) {
@@ -46,9 +46,11 @@ export async function updateproductAction(
 
         // Proses upload file jika gambar diganti
         if (fileUpload) {
-            newImageUrl = await uploadFile(fileUpload, storeSlug, "products");
-        } else {
-            newImageUrl = null;
+            newImageUrl = await uploadFile({
+                file: fileUpload,
+                folderPath: `stores/${storeSlug}/products`,
+                filePrefix: "product",
+            });
         }
 
         // Update Produk beserta variant

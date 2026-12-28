@@ -1,6 +1,4 @@
-import React from "react";
 import {
-    User,
     Receipt,
     Calendar,
     Layers,
@@ -12,16 +10,24 @@ import {
     ClockAlert,
     Wallet,
     CalendarRange,
+    ArrowUpRight,
+    Check,
+    Copy,
+    IdCard,
+    ShoppingBag,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency, formatDate, formatters } from "@/utils";
 import { TransactionWithItems } from "../repositories/find-many";
 import { PaymentStatus, paymentStatusOptions } from "@/db/schema";
 import Link from "next/link";
+import { useState } from "react";
+import { toast } from "sonner";
 
 interface TransactionGridProps {
     storeSlug: string;
     transactions: TransactionWithItems[];
+    currencyCode: string;
 }
 
 // 2. HELPER UNTUK MENDAPATKAN BADGE STATUS PEMBAYARAN YANG ELEGAN
@@ -119,34 +125,56 @@ const getStatusTheme = (status: string) => {
             };
     }
 };
-
 export function TransactionGrid({
     storeSlug,
     transactions,
+    currencyCode,
 }: TransactionGridProps) {
+    const [copiedId, setCopiedId] = useState<string | null>(null);
+
+    const handleCopyInvoice = async (
+        e: React.MouseEvent,
+        txId: string,
+        invoiceNumber: string,
+    ) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        try {
+            await navigator.clipboard.writeText(invoiceNumber);
+            setCopiedId(txId);
+            toast.success(`Invoice ${invoiceNumber} disalin`);
+            setTimeout(() => setCopiedId(null), 2000);
+        } catch {
+            toast.error("Gagal menyalin nomor invoice");
+        }
+    };
+
     if (!transactions || transactions.length === 0) {
         return (
-            <div className="flex flex-col items-center justify-center p-8 text-center border border-dashed rounded-3xl min-h-60 bg-card">
-                <div className="p-4 bg-slate-50 rounded-2xl dark:bg-slate-900 mb-3">
-                    <Receipt className="h-8 w-8 text-slate-400 stroke-[1.5]" />
+            <div className="flex flex-col items-center justify-center p-10 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-3xl min-h-64 bg-card/50">
+                <div className="h-14 w-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
+                    <Receipt className="h-7 w-7 text-slate-400 stroke-[1.5]" />
                 </div>
-                <h3 className="text-sm font-semibold text-foreground">
-                    Tidak ada riwayat transaksi
+                <h3 className="text-base font-semibold text-foreground">
+                    Belum ada riwayat transaksi
                 </h3>
-                <p className="text-xs text-muted-foreground mt-1 max-w-xs">
-                    Ubah parameter filter atau buat invoice penjualan baru.
+                <p className="text-xs text-muted-foreground mt-1.5 max-w-xs leading-relaxed">
+                    Ubah parameter filter atau buat transaksi penjualan baru
+                    untuk melihat daftar di sini.
                 </p>
             </div>
         );
     }
 
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 p-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-5">
             {transactions.map((tx) => {
                 const status = getStatusConfig(tx.paymentStatus);
                 const theme = getStatusTheme(tx.paymentStatus);
                 const totalItemsCount = tx.transactionItems.reduce(
-                    (acc, item) => acc + parseInt(item.quantity || "0"),
+                    (acc, item) =>
+                        acc + (parseInt(item.quantity || "0", 10) || 0),
                     0,
                 );
 
@@ -154,140 +182,179 @@ export function TransactionGrid({
                     <Link
                         href={`/stores/${storeSlug}/transactions/${tx.id}`}
                         key={tx.id}
-                        className="group relative rounded-2xl border bg-card text-card-foreground shadow-sm hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-300 overflow-hidden flex flex-col justify-between border-slate-200/60 dark:border-slate-800"
+                        className="group relative h-full flex flex-col justify-between rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-card text-card-foreground shadow-xs hover:shadow-xl hover:shadow-slate-200/60 dark:hover:shadow-black/40 hover:-translate-y-1 active:translate-y-0 active:scale-[0.99] transition-all duration-300 overflow-hidden"
                     >
-                        {/* Garis Aksen Vertikal Indikator Status di Sisi Kiri */}
+                        {/* Top Accent Line sesuai status */}
                         <div
-                            className={`absolute left-0 top-0 bottom-0 w-1 ${theme.accentBar} z-10`}
+                            className={`h-1 w-full ${theme.accentBar} opacity-80 group-hover:opacity-100 transition-opacity`}
                         />
 
-                        {/* ─── Bagian Atas: Header Kartu dengan Gradien Lembut ─── */}
+                        {/* Subtle Radial Glow saat Hover */}
                         <div
-                            className={`p-4 space-y-4 bg-gradient-to-b ${theme.cardBg} transition-colors duration-300`}
-                        >
-                            <div className="space-y-2">
-                                {/* Baris 1: Full Nomor Invoice (Sangat Aman & Jelas) */}
-                                <div className="flex items-center gap-1.5 font-bold text-sm tracking-tight text-foreground break-all">
-                                    <Receipt className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                                    <span>{tx.invoiceNumber}</span>
-                                </div>
+                            className={`pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b ${theme.cardBg} opacity-50 group-hover:opacity-100 transition-opacity duration-300`}
+                        />
 
-                                {/* Baris 2: Meta Info & Status */}
-                                <div className="flex justify-between items-center gap-2">
-                                    <div className="flex items-center gap-1 text-xs text-muted-foreground min-w-0">
-                                        <User className="h-3 w-3 shrink-0" />
-                                        <span className="truncate">
-                                            Kasir: {tx.cashierName}
-                                        </span>{" "}
-                                        {/* Kasir yang dikorbankan truncate jika sangat sempit */}
-                                    </div>
+                        {/* ─── Body Kartu ─── */}
+                        <div className="relative p-4 sm:p-5 flex-1 flex flex-col gap-2">
+                            {/* Baris 1: Label Invoice & Badge Status (Sejajar 1 Baris), lalu Full Nomor Invoice di bawahnya */}
+                            <div className="space-y-1.5">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                        Invoice
+                                    </span>
 
                                     <Badge
-                                        onClick={(e) => e.stopPropagation()}
                                         variant="outline"
-                                        className={`rounded-full font-bold text-[10px] tracking-wide px-2.5 py-0.5 shrink-0 whitespace-nowrap bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm shadow-sm ${status.className}`}
+                                        className={`rounded-full font-semibold text-[10px] px-2.5 py-0.5 shrink-0 inline-flex items-center whitespace-nowrap bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm shadow-2xs ${status.className}`}
                                     >
                                         {status.icon}
-                                        <span className="ml-1">
-                                            {status.label}
-                                        </span>
+                                        <span>{status.label}</span>
                                     </Badge>
+                                </div>
+
+                                <div className="flex items-center justify-between gap-2 bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/60 dark:border-slate-800 rounded-lg px-2.5 py-1.5">
+                                    <p
+                                        className={`font-mono text-xs font-bold text-slate-800 dark:text-slate-100 break-all transition-colors ${theme.invoiceText}`}
+                                    >
+                                        {tx.invoiceNumber}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={(e) =>
+                                            handleCopyInvoice(
+                                                e,
+                                                tx.id,
+                                                tx.invoiceNumber,
+                                            )
+                                        }
+                                        title="Salin nomor invoice"
+                                        className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-white dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
+                                    >
+                                        {copiedId === tx.id ? (
+                                            <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                        ) : (
+                                            <Copy className="h-3.5 w-3.5" />
+                                        )}
+                                    </button>
                                 </div>
                             </div>
 
-                            {/* Garis Pembatas Halus */}
-                            <div className="border-t border-slate-200/40 dark:border-slate-700/30 my-1 pl-1" />
+                            {/* Baris 2: Hero Nominal Tagihan & Info Transaksi yang Lebih Rapi */}
+                            <div className="space-y-2.5">
+                                <div>
+                                    <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                                        Total Tagihan
+                                    </span>
+                                    <p className="text-2xl font-black tracking-tight text-slate-900 dark:text-white tabular-nums leading-tight mt-0.5">
+                                        {formatCurrency(
+                                            tx.totalAmount,
+                                            currencyCode,
+                                        )}
+                                    </p>
+                                </div>
 
-                            {/* ─── Bagian Tengah: Preview Item Produk Moduler ─── */}
-                            <div className="space-y-2 pl-1">
-                                <div className="text-[10px] font-bold tracking-wider text-slate-400 uppercase flex items-center gap-1">
-                                    <Layers className="h-3 w-3 text-slate-400 stroke-[2]" />
-                                    <span>
-                                        Item Belanja ({totalItemsCount} pcs)
+                                {/* Grid Meta: Pembeli di atas, Kasir & Tanggal sejajar rapi */}
+                                <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                                    <div className="flex items-center gap-2 text-xs min-w-0">
+                                        <ShoppingBag className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
+                                        <span className="font-semibold text-slate-800 dark:text-slate-100 truncate">
+                                            {tx.customerName ||
+                                                "Pelanggan Umum"}
+                                        </span>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                                        <span className="inline-flex items-center gap-1.5 min-w-0">
+                                            <IdCard className="h-3 w-3 shrink-0" />
+                                            <span className="truncate">
+                                                {tx.cashierName}
+                                            </span>
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 shrink-0 tabular-nums">
+                                            <Calendar className="h-3 w-3 shrink-0" />
+                                            {formatDate(
+                                                tx.createdAt,
+                                                formatters.date,
+                                            )}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Divider Halus */}
+                            <div className="border-t border-dashed border-slate-200/80 dark:border-slate-800" />
+
+                            {/* Baris 3: Ringkasan Item Produk */}
+                            <div className="space-y-2 flex-1">
+                                <div className="flex items-center justify-between text-[11px]">
+                                    <span className="inline-flex items-center gap-1 font-medium text-muted-foreground">
+                                        <Layers className="h-3 w-3" />
+                                        Ringkasan Item
+                                    </span>
+                                    <span className="font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
+                                        {totalItemsCount} pcs
                                     </span>
                                 </div>
 
-                                <div className="space-y-1.5 max-h-24 overflow-hidden">
+                                <div className="space-y-1.5">
                                     {tx.transactionItems
                                         .slice(0, 2)
                                         .map((item) => (
                                             <div
                                                 key={item.id}
-                                                className="flex justify-between items-center text-xs text-slate-600 dark:text-slate-300 gap-4 bg-white/50 dark:bg-black/10 px-2.5 py-1.5 rounded-xl border border-slate-100/60 dark:border-slate-800/40 shadow-xs"
+                                                className="flex items-center justify-between gap-2 text-xs"
                                             >
-                                                <span className="truncate font-medium flex-1">
-                                                    {item.productName}
-                                                    {item.productMerk && (
-                                                        <span className="text-[10px] text-slate-400 font-normal ml-1.5 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md">
-                                                            {item.productMerk}
-                                                        </span>
-                                                    )}
-                                                </span>
-                                                <span className="font-semibold text-slate-700 dark:text-slate-200 shrink-0 text-[11px] font-mono bg-slate-100 dark:bg-slate-800/80 px-1.5 py-0.5 rounded-md">
-                                                    {item.quantity}x
+                                                <div className="flex items-center gap-2 min-w-0">
+                                                    <span className="h-5 w-5 rounded-md bg-slate-100 dark:bg-slate-800 text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
+                                                        {item.productName.slice(
+                                                            0,
+                                                            2,
+                                                        )}
+                                                    </span>
+                                                    <span className="truncate font-medium text-slate-700 dark:text-slate-200">
+                                                        {item.productName}
+                                                    </span>
+                                                </div>
+                                                <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0 tabular-nums">
+                                                    ×{item.quantity}
                                                 </span>
                                             </div>
                                         ))}
 
-                                    {/* Indikator jika produk lebih dari 2 */}
                                     {tx.transactionItems.length > 2 && (
-                                        <p className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold italic pt-0.5 pl-1.5 flex items-center gap-0.5">
-                                            <span>
-                                                +
-                                                {tx.transactionItems.length - 2}{" "}
-                                                produk lainnya...
-                                            </span>
+                                        <p className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 pl-7">
+                                            +{tx.transactionItems.length - 2}{" "}
+                                            produk lainnya
                                         </p>
                                     )}
                                 </div>
                             </div>
                         </div>
 
-                        {/* ─── Bagian Bawah: Nominal & Footer Metadata ─── */}
-                        <div className="bg-slate-50/80 dark:bg-slate-900/40 px-4 py-3.5 border-t border-slate-100 dark:border-slate-800/60 flex flex-col gap-2.5">
-                            <div className="flex justify-between items-baseline">
-                                <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                                    Total Tagihan
-                                </span>
-                                <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white font-mono">
-                                    Rp {formatCurrency(tx.totalAmount, "id-ID")}
-                                </span>
-                            </div>
-
-                            {/* Footer Meta: Waktu Transaksi & Indikator Cicilan/Tenor */}
-                            <div className="flex justify-between items-center text-[10px] font-medium text-slate-400 pt-2 border-t border-slate-200/60 dark:border-slate-800/60">
-                                <div className="flex items-center gap-1.5">
-                                    <Calendar className="h-3 w-3 text-slate-400" />
-                                    <span>
-                                        {formatDate(
-                                            tx.createdAt,
-                                            formatters.date,
-                                        )}
-                                    </span>
-                                </div>
-
-                                {tx.isInstallment ? (
-                                    <Badge
-                                        variant="secondary"
-                                        className="text-[9px] px-2 py-0.5 bg-amber-500/10 text-amber-700 dark:text-amber-400 border-none font-bold rounded-md flex items-center gap-1"
-                                    >
-                                        <CalendarRange className="h-2.5 w-2.5 text-amber-500 stroke-[2.5]" />
-                                        Cicilan:{" "}
+                        {/* ─── Footer: Tipe Pembayaran & Aksi ─── */}
+                        <div className="relative px-4 sm:px-5 py-3 bg-slate-50/70 dark:bg-slate-900/40 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                            {tx.isInstallment ? (
+                                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                                    <CalendarRange className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                                    <span className="truncate">
+                                        Tempo:{" "}
                                         {formatDate(
                                             tx.dueDate,
                                             formatters.date,
                                         )}
-                                    </Badge>
-                                ) : (
-                                    <Badge
-                                        variant="secondary"
-                                        className="text-[9px] px-2 py-0.5 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-none font-bold rounded-md flex items-center gap-1"
-                                    >
-                                        <Wallet className="h-2.5 w-2.5 text-emerald-500 stroke-[2.5]" />
-                                        Tunai
-                                    </Badge>
-                                )}
-                            </div>
+                                    </span>
+                                </span>
+                            ) : (
+                                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                                    <Wallet className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                                    <span>Tunai (Lunas)</span>
+                                </span>
+                            )}
+
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 group-hover:text-foreground transition-colors shrink-0">
+                                <span className="hidden sm:inline">Detail</span>
+                                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                            </span>
                         </div>
                     </Link>
                 );

@@ -59,11 +59,11 @@ export async function createProductAction(
         }
 
         // Proses Upload Image
-        const imageUrl = await uploadFile(
-            rawData.imageFile,
-            storeSlug,
-            "products",
-        );
+        const imageUrl = await uploadFile({
+            file: rawData.imageFile,
+            folderPath: `stores/${storeSlug}/products`,
+            filePrefix: "product",
+        });
 
         const data = validation.data;
         const productSlug = await generateProductSlug(data.name, store.id);
@@ -143,8 +143,7 @@ export async function createProductAction(
 
         return { success: true };
     } catch (error: unknown) {
-        console.error(getErrorMessage(error));
         // Tambahkan catch block agar penanganan error asinkronus lebih aman
-        return { success: false, error: "terjadi kesalahan internal" };
+        return { success: false, error: getErrorMessage(error) };
     }
 }

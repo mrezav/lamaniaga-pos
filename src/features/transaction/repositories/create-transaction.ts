@@ -15,6 +15,8 @@ export interface CreateTransactionItemInput {
     productMerk?: string | null;
     variantSku?: string | null;
     price: number; // Diparsing dari numeric master ke integer rupiah
+    originalPrice: number;
+    isCustomPrice: boolean;
     quantity: number;
     subtotal: number;
 }
@@ -24,14 +26,23 @@ export interface CreateTransactionInput {
     userId: string;
     invoiceNumber: string;
     subtotal: number;
+    discountPercent?: number;
     discount?: number;
+    serviceChargeRate?: number;
+    serviceCharge?: number;
+    taxRate?: number;
     tax?: number;
+    rounding?: number;
     totalAmount: number;
     paymentStatus: PaymentStatus; // Sesuaikan enum PaymentStatusValues Anda
     isInstallment: boolean;
     dueDate?: string | null;
     cashierName: string;
+    customerId?: string | null;
+    customerName?: string | null;
+    customerPhone?: string | null;
     paymentMethod: PaymentMethod;
+    note?: string | null;
     amountPaid: number;
     items: CreateTransactionItemInput[];
 }
@@ -55,13 +66,21 @@ export async function createCheckoutInvoice(
                 userId: input.userId,
                 invoiceNumber: input.invoiceNumber,
                 subtotal: input.subtotal.toString(),
+                discountPercent: input.discountPercent?.toString(),
                 discount: input.discount?.toString(),
+                serviceChargeRate: input.serviceChargeRate?.toString(),
+                serviceCharge: input.serviceCharge?.toString(),
+                taxRate: input.taxRate?.toString(),
                 tax: input.tax?.toString(),
+                rounding: input.rounding?.toString(),
                 totalAmount: input.totalAmount.toString(),
                 paymentStatus: input.paymentStatus,
                 isInstallment: input.isInstallment,
                 dueDate: input.dueDate,
                 cashierName: input.cashierName,
+                customerId: input.customerId,
+                customerName: input.customerName,
+                customerPhone: input.customerPhone,
             })
             .returning({ id: transactions.id });
 
@@ -79,6 +98,8 @@ export async function createCheckoutInvoice(
             productName: item.productName,
             productMerk: item.productMerk,
             variantSku: item.variantSku,
+            isCustomPrice: item.isCustomPrice,
+            originalPrice: item.originalPrice.toString(),
             price: item.price.toString(),
             quantity: item.quantity.toString(),
             subtotal: item.subtotal.toString(),
@@ -88,15 +109,26 @@ export async function createCheckoutInvoice(
         await tx.insert(transactionItems).values(itemsWithTxId);
 
         // STEP 3: Insert rekam pembayaran awal ke `transaction_payments` jika ada uang yang dibayarkan
-        if (input.amountPaid > 0) {
-            await tx.insert(transactionPayments).values({
-                transactionId: newTransaction.id,
-                amountPaid: input.amountPaid.toString(),
-                paymentMethod: input.paymentMethod,
-                note: input.isInstallment
-                    ? `Pembayaran cicilan awal sebesar Rp ${input.amountPaid.toLocaleString("id-ID")}`
-                    : "Pembayaran lunas di kasir",
-            });
+        if (input.isInstallment) {
+            if (input.amountPaid > 0) {
+                await tx.insert(transactionPayments).values({
+                    transactionId: newTransaction.id,
+                    amountPaid: input.amountPaid.toString(),
+                    paymentMethod: input.paymentMethod,
+                    note:
+                        input.note ??
+                        `Pembayaran cicilan awal sebesar ${input.amountPaid.toString()}`,
+                });
+            }
+        } else {
+            if (input.totalAmount > 0) {
+                await tx.insert(transactionPayments).values({
+                    transactionId: newTransaction.id,
+                    amountPaid: input.totalAmount.toString(), // Pembayaran lunas mengambil total amount dari tx
+                    paymentMethod: input.paymentMethod,
+                    note: input.note ?? "Pembayaran lunas di kasir",
+                });
+            }
         }
 
         return {

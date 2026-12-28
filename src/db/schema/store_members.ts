@@ -5,6 +5,7 @@ import {
     uuid,
     text,
     timestamp,
+    uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { users } from "./users";
@@ -45,8 +46,12 @@ export const storeMembers = pgTable(
     "store_members",
     {
         id: uuid("id").defaultRandom().primaryKey().notNull(),
-        userId: uuid("user_id").notNull(),
-        storeId: uuid("store_id").notNull(),
+        userId: uuid("user_id")
+            .notNull()
+            .references(() => users.id, { onDelete: "cascade" }),
+        storeId: uuid("store_id")
+            .notNull()
+            .references(() => stores.id, { onDelete: "cascade" }),
         role: text("role", { enum: MemberRoleValues })
             .default("cashier")
             .notNull(),
@@ -119,6 +124,11 @@ export const storeMembers = pgTable(
                 and store_members.role = 'owner'
             )`,
         }),
+        // Mencegah 1 user terdaftar ganda di toko yang sama
+        uniqueIndex("store_members_store_user_idx").on(
+            table.storeId,
+            table.userId,
+        ),
     ],
 );
 

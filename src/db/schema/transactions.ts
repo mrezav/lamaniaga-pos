@@ -11,7 +11,7 @@ import {
     numeric,
     pgPolicy,
 } from "drizzle-orm/pg-core";
-import { stores, users, productVariants } from "@/db/schema";
+import { stores, users, productVariants, customers } from "@/db/schema";
 import { relations, sql } from "drizzle-orm";
 
 // Pastikan relasi tabel eksternal ini di-import dengan benar
@@ -54,20 +54,42 @@ export const transactions = pgTable(
         storeId: uuid("store_id"),
         userId: uuid("user_id"),
         cashierName: text("cashier_name").notNull(),
-        buyerName: text("buyer_name"),
-        buyerPhone: text("buyer_phone_number"),
+        customerId: uuid("customer_id"),
+        customerName: text("customer_name"),
+        customerPhone: text("customer_phone"),
         invoiceNumber: text("invoice_number").notNull(),
+
+        // Komponen Perhitungan Keuangan
         subtotal: numeric({ precision: 15, scale: 2 }).notNull(),
+        discountPercent: numeric("discount_percent", { precision: 5, scale: 2 })
+            .default("0.00")
+            .notNull(),
         discount: numeric({ precision: 15, scale: 2 }).default("0").notNull(),
+        serviceChargeRate: numeric("service_charge_rate", {
+            precision: 5,
+            scale: 2,
+        })
+            .default("0.00")
+            .notNull(), // Tarif biaya layanan dalam persen
+        serviceCharge: numeric("service_charge", { precision: 15, scale: 2 })
+            .default("0")
+            .notNull(),
+        taxRate: numeric("tax_rate", { precision: 5, scale: 2 })
+            .default("0.00")
+            .notNull(), // Tarif pajak dalam persen (0.00 - 100.00)
         tax: numeric({ precision: 15, scale: 2 }).default("0").notNull(),
+        rounding: numeric("rounding", { precision: 6, scale: 2 })
+            .default("0")
+            .notNull(),
         totalAmount: numeric("total_amount", {
             precision: 15,
             scale: 2,
         }).notNull(),
+
         paymentStatus: text("payment_status", { enum: PaymentStatusValues })
             .default(PaymentStatus.UNPAID)
             .notNull(),
-        isInstallment: boolean("is_installment").default(false).notNull(), // Diperketat dengan notNull()
+        isInstallment: boolean("is_installment").default(false).notNull(),
         dueDate: date("due_date"),
         createdAt: timestamp("created_at", {
             withTimezone: true,
@@ -99,6 +121,11 @@ export const transactions = pgTable(
             foreignColumns: [users.id],
             name: "transactions_user_id_fkey",
         }).onDelete("restrict"),
+        foreignKey({
+            columns: [table.customerId],
+            foreignColumns: [customers.id],
+            name: "transactions_customer_id_fkey",
+        }).onDelete("set null"),
 
         unique("transactions_store_id_transaction_number_unique").on(
             table.storeId,
@@ -111,6 +138,10 @@ export const transactions = pgTable(
         ),
 
         index("transactions_user_id_idx").on(table.userId),
+        index("transactions_store_id_created_at_idx").on(
+            table.storeId,
+            table.createdAt,
+        ),
     ],
 );
 
@@ -118,6 +149,7 @@ export const transactions = pgTable(
 // 2. TABEL TRANSACTION_ITEMS (Snapshot Barang Detail)
 // =========================================================================
 export const transactionItems = pgTable(
+    // 2. TABLE: transaction_items
     "transaction_items",
     {
         id: uuid("id").defaultRandom().primaryKey().notNull(),
@@ -127,7 +159,15 @@ export const transactionItems = pgTable(
         productName: text("product_name").notNull(),
         productMerk: text("product_merk"),
         variantSku: text("variant_sku"),
-        price: numeric({ precision: 15, scale: 2 }).notNull(),
+
+        // Audit & Custom Price
+        isCustomPrice: boolean("is_custom_price").default(false).notNull(),
+        originalPrice: numeric("original_price", {
+            precision: 15,
+            scale: 2,
+        }).notNull(),
+        price: numeric({ precision: 15, scale: 2 }).notNull(), // Harga jual final (sama dengan originalPrice jika tidak nego)
+
         quantity: numeric({ precision: 10, scale: 3 }).notNull(),
         subtotal: numeric({ precision: 15, scale: 2 }).notNull(),
         createdAt: timestamp("created_at", {

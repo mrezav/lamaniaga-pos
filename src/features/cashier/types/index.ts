@@ -1,10 +1,16 @@
 export interface CheckoutRequest {
     cashierName: string;
+    customerId: string | null;
     cart: CartItem[];
     isInstallment: boolean;
     paymentMethod: string;
+    note: string | null;
     subTotal: number;
-    tax: number;
+    discountPercent: number;
+    discountAmount: number;
+    serviceChargeAmount: number;
+    taxAmount: number;
+    roundingAmount: number;
     grandTotal: number;
     cashAmount: number; // uang masuk saat checkout
 }
@@ -15,6 +21,8 @@ export interface CartItem {
     productId: string;
     name: string;
     sku: string;
+    isCustomPrice: boolean;
+    originalPrice: number;
     price: number;
     quantity: number;
     stock: number;

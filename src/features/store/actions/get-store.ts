@@ -11,7 +11,7 @@ export async function getStoreAction(storeSlug: string) {
         await verifyAuth();
         const store = await getStoreBySlug(storeSlug);
         checkPermission(store.id, "store", UserAction.VIEW);
-        console.log(store);
+
         return { success: true, data: store };
     } catch (error: unknown) {
         return { success: false, error: getErrorMessage(error) };

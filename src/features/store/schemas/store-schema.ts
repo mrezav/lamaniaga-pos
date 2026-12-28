@@ -1,12 +1,12 @@
+import {
+    ALLOWED_MIME_TYPES,
+    CURRENCY_OPTIONS,
+    CurrencyCode,
+    MAX_FILE_SIZE,
+    StoreTimezone,
+    TIMEZONE_OPTIONS,
+} from "@/types";
 import { z } from "zod";
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-const ACCEPTED_IMAGE_TYPES = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/svg+xml",
-];
 
 export const createStoreSchema = z.object({
     name: z
@@ -35,19 +35,31 @@ export const createStoreSchema = z.object({
         )
         .optional()
         .or(z.literal("")),
+    timezone: z.enum(
+        TIMEZONE_OPTIONS.map((t) => t.value) as [
+            StoreTimezone,
+            ...StoreTimezone[],
+        ],
+    ),
+    currencyCode: z.enum(
+        CURRENCY_OPTIONS.map((c) => c.value) as [
+            CurrencyCode,
+            ...CurrencyCode[],
+        ],
+    ),
     logo: z
         .any()
         .refine(
             (file) =>
                 !file || (file instanceof File && file.size <= MAX_FILE_SIZE),
-            "Ukuran logo maksimal 5MB.",
+            "Ukuran logo maksimal 2MB.",
         )
         .refine(
             (file) =>
                 !file ||
                 (file instanceof File &&
-                    ACCEPTED_IMAGE_TYPES.includes(file.type)),
-            "Format logo harus JPEG, PNG, WEBP, atau SVG.",
+                    ALLOWED_MIME_TYPES.includes(file.type)),
+            "Format logo harus JPEG, PNG, WEBP.",
         )
         .optional(),
     banner: z
@@ -55,14 +67,14 @@ export const createStoreSchema = z.object({
         .refine(
             (file) =>
                 !file || (file instanceof File && file.size <= MAX_FILE_SIZE),
-            "Ukuran banner maksimal 5MB.",
+            "Ukuran banner maksimal 2MB.",
         )
         .refine(
             (file) =>
                 !file ||
                 (file instanceof File &&
-                    ACCEPTED_IMAGE_TYPES.includes(file.type)),
-            "Format banner harus JPEG, PNG, WEBP, atau SVG.",
+                    ALLOWED_MIME_TYPES.includes(file.type)),
+            "Format banner harus JPEG, PNG, WEBP.",
         )
         .optional(),
 });

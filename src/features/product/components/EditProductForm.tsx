@@ -138,13 +138,13 @@ export function EditProductForm({ storeSlug, productId, initialData }: props) {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 mx-auto">
             <div className="grid grid-cols-1 gap-6 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
                 <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-700">
+                    <label className="text-sm font-semibold text-slate-700 flex items-center h-5">
                         Nama Produk
                     </label>
                     <div className="relative flex items-center">
                         <Input
                             {...register("name")}
-                            className="focus-visible:ring-teal-500"
+                            className="h-10 pr-10 focus-visible:ring-teal-500"
                         />
                         <div className="absolute right-2">
                             <VoiceMicButton
@@ -162,15 +162,16 @@ export function EditProductForm({ storeSlug, productId, initialData }: props) {
                     )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                    {/* Merk */}
                     <div className="space-y-2">
-                        <label className="text-sm font-semibold text-slate-700">
+                        <label className="text-sm font-semibold text-slate-700 flex items-center h-5">
                             Merk
                         </label>
                         <div className="relative flex items-center">
                             <Input
                                 {...register("merk")}
-                                className="focus-visible:ring-teal-500"
+                                className="h-10 pr-10 focus-visible:ring-teal-500"
                             />
                             <div className="absolute right-2">
                                 <VoiceMicButton
@@ -188,8 +189,9 @@ export function EditProductForm({ storeSlug, productId, initialData }: props) {
                         )}
                     </div>
 
+                    {/* Kategori */}
                     <div className="space-y-2">
-                        <label className="text-sm font-semibold text-slate-700 flex items-center justify-between">
+                        <label className="text-sm font-semibold text-slate-700 flex items-center justify-between h-5">
                             <span>Kategori</span>
                             {errorCategory && (
                                 <span className="text-xs font-bold text-red-600">
@@ -198,7 +200,7 @@ export function EditProductForm({ storeSlug, productId, initialData }: props) {
                             )}
                         </label>
                         <select
-                            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition"
+                            className="w-full h-10 rounded-lg border border-slate-200 px-3 text-sm bg-white focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
                             {...register("categoryId")}
                             value={watch("categoryId") ?? ""}
                         >
@@ -218,14 +220,14 @@ export function EditProductForm({ storeSlug, productId, initialData }: props) {
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-700">
+                    <label className="text-sm font-semibold text-slate-700 flex items-center h-5">
                         Deskripsi
                     </label>
                     <div className="relative flex items-center">
                         <Textarea
                             {...register("description")}
                             rows={4}
-                            className="focus-visible:ring-teal-500"
+                            className="focus-visible:ring-teal-500 h-10 pr-10"
                         />
                         <div className="absolute right-2">
                             <VoiceMicButton

@@ -8,6 +8,7 @@ import { checkoutAction } from "../actions/checkout";
 export function useCheckoutMutation(storeSlug: string) {
     return useMutation({
         mutationFn: async (request: CheckoutRequest) => {
+            console.log(request);
             const result = await checkoutAction(storeSlug, request);
             if (!result.success) {
                 throw new Error(result.error);
@@ -18,8 +19,7 @@ export function useCheckoutMutation(storeSlug: string) {
             toast.success("Transaksi berhasil");
         },
         onError: (err) => {
-            console.log(err);
-            toast.error("Transaksi gagal");
+            toast.error(err.message);
         },
     });
 }
