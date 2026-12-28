@@ -18,8 +18,8 @@ import {
     ChartTooltipContent,
 } from "@/components/ui/chart";
 import { useTopProductsReport } from "@/features/report/hooks/use-top-product";
-import type { ReportDateRange, TopProductRow } from "@/features/report/types";
-import { formatDate, formatIDR, formatters } from "@/utils";
+import type { TopProductRow } from "@/features/report/types";
+import { formatDate, formatIDR, formatters, ReportDateRange } from "@/utils";
 
 export interface ChartProdukTerlarisProps {
     storeSlug: string;

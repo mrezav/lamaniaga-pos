@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ReportDateRange } from "../types";
 import { reportDateRangeSchema } from "../schemas/report";
 import { getReportSummaryAction } from "../actions/get-summary";
+import { ReportDateRange } from "@/utils";
 
 export function useReportSummary(
     storeSlug: string,

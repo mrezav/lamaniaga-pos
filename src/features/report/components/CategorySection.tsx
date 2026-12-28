@@ -23,9 +23,9 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { CategorySummaryRow, ReportDateRange } from "../types";
+import { CategorySummaryRow } from "../types";
 import { useCategoryReport } from "../hooks/use-category-summary";
-import { formatIDR } from "@/utils";
+import { formatIDR, ReportDateRange } from "@/utils";
 
 type CategorySort = "revenue-desc" | "revenue-asc" | "pcs-desc" | "pcs-asc";
 

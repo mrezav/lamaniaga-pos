@@ -1,7 +1,6 @@
 import { db } from "@/db";
 import { StoreSettings } from "../types/store-settings";
 import { storeSettings } from "@/db/schema";
-import { eq } from "drizzle-orm";
 import { mapToStoreSettings } from "./map-to-store-settings";
 import { StoreInvoiceTaxTabInput } from "../schemas/store-settings";
 
@@ -30,7 +29,6 @@ export async function upsertStoreInvoiceTax(
         taxEnabled: data.taxEnabled,
         taxName: data.taxName,
         taxRate: data.taxRate.toFixed(2),
-        taxInclusive: data.taxInclusive,
         serviceChargeEnabled: data.serviceChargeEnabled,
         serviceChargeRate: data.serviceChargeRate.toFixed(2),
         roundingMode: data.roundingMode,

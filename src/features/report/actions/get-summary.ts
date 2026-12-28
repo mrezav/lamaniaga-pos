@@ -1,12 +1,12 @@
 "use server";
 
 import { getStoreBySlug } from "@/lib/store";
-import { ReportDateRange, ReportSummaryData } from "../types";
+import { ReportSummaryData } from "../types";
 import { checkPermission } from "@/lib/permission";
 import { UserAction } from "@/types";
 import { reportDateRangeSchema } from "../schemas/report";
 import { findReportSummaryByStoreAndRange } from "../repositories/find-summary";
-import { getErrorMessage } from "@/utils";
+import { getErrorMessage, ReportDateRange } from "@/utils";
 
 interface GetReportSummaryInput {
     storeSlug: string;

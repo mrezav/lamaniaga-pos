@@ -2,8 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import type { ReportDateRange } from "@/features/report/types";
 import { getCategorySummaryAction } from "../actions/get-category-summary";
+import { ReportDateRange } from "@/utils";
 
 interface UseCategoryReportParams {
     storeSlug: string;

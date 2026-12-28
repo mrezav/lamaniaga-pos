@@ -2,12 +2,11 @@
 
 import { getStoreBySlug } from "@/lib/store";
 import { reportDateRangeSchema } from "../schemas/report";
-import { ReportDateRange } from "../types";
 import { checkPermission } from "@/lib/permission";
 import { UserAction } from "@/types";
 import { findRevenueTrendByStoreAndRange } from "../repositories/find-trend-income";
 
-import { getErrorMessage } from "@/utils";
+import { getErrorMessage, ReportDateRange } from "@/utils";
 
 export async function getRevenueTrendAction(
     storeSlug: string,

@@ -1,8 +1,8 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import type { ReportDateRange } from "../types";
 import { getRevenueTrendAction } from "../actions/get-trend-income";
+import { ReportDateRange } from "@/utils";
 
 export function useRevenueTrend(storeSlug: string, dateRange: ReportDateRange) {
     return useQuery({
