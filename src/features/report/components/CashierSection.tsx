@@ -2,13 +2,7 @@
 
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
     Table,
     TableBody,
@@ -17,8 +11,8 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { ReportDateRange, CashierSummaryRow } from "../types";
-import { formatIDR } from "@/utils";
+import { CashierSummaryRow } from "../types";
+import { formatIDR, ReportDateRange } from "@/utils";
 import { useCashierReport } from "../hooks/use-cashier-summary";
 import { useState } from "react";
 

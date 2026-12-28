@@ -27,8 +27,7 @@ import {
     ChartTooltip,
     ChartTooltipContent,
 } from "@/components/ui/chart";
-import type { ReportDateRange } from "@/features/report/types";
-import { formatIDR } from "@/utils";
+import { formatIDR, ReportDateRange } from "@/utils";
 
 export interface PaymentMethodItem {
     key: string;

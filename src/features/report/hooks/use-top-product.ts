@@ -2,8 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import type { ReportDateRange } from "@/features/report/types";
 import { getTopProductsAction } from "../actions/get-top-product";
+import { ReportDateRange } from "@/utils";
 
 interface UseTopProductsReportParams {
     storeSlug: string;

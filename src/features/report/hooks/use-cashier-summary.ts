@@ -1,9 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-
-import type { ReportDateRange } from "@/features/report/types";
 import { getCashierSummaryAction } from "../actions/get-cashier-summary";
+import { ReportDateRange } from "@/utils";
 
 interface UseCashierReportParams {
     storeSlug: string;

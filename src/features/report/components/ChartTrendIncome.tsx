@@ -17,8 +17,8 @@ import {
     ChartTooltipContent,
 } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { ReportDateRange, RevenueTrendPoint } from "../types";
-import { formatDate, formatIDR, formatters } from "@/utils";
+import type { RevenueTrendPoint } from "../types";
+import { formatDate, formatIDR, formatters, ReportDateRange } from "@/utils";
 import { useRevenueTrend } from "../hooks/use-trend-income";
 
 export interface ChartTrendIncomeProps {
