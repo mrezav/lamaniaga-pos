@@ -8,8 +8,6 @@ import {
     CheckCircle,
     XCircle,
     ExternalLink,
-    Calendar,
-    Archive,
     Image,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -36,8 +34,6 @@ import Link from "next/link";
 import { DeleteConfirmDialog } from "@/components/shared/DeleteConfirmDialog";
 import { useProductMutations } from "../hooks/use-product-mutations";
 import { formatDate, formatIDR, formatters, getErrorMessage } from "@/utils";
-import { Suspense } from "react";
-import { ToastTrigger } from "@/components/shared/ToastTrigger";
 
 interface Props {
     productId: string;
@@ -131,45 +127,47 @@ export default function ProductDetail({ productId, storeSlug }: Props) {
                         {/* Card 1: Informasi Dasar & System ID */}
                         <Card className="shadow-sm border-slate-200">
                             <CardHeader className="bg-slate-50/50 px-6">
-                                <CardTitle className="text-base ">
-                                    <div className="flex justify-between">
+                                <CardTitle className="text-base">
+                                    <div className="grid grid-cols-2">
                                         <div className="font-semibold">
                                             Informasi Dasar Produk
                                         </div>
-                                        <div className="italic text-sm text-muted-foreground">
-                                            Dibuat :{" "}
-                                            {formatDate(
-                                                product.createdAt,
-                                                formatters.longDateTime,
-                                            )}
+                                        <div>
+                                            <Badge
+                                                variant={
+                                                    product.isActive
+                                                        ? "outline"
+                                                        : "destructive"
+                                                }
+                                                className={
+                                                    product.isActive
+                                                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                                        : ""
+                                                }
+                                            >
+                                                {product.isActive ? (
+                                                    <span className="flex items-center gap-1">
+                                                        <CheckCircle className="w-3 h-3" />{" "}
+                                                        Aktif
+                                                    </span>
+                                                ) : (
+                                                    <span className="flex items-center gap-1">
+                                                        <XCircle className="w-3 h-3" />{" "}
+                                                        Nonaktif
+                                                    </span>
+                                                )}
+                                            </Badge>
                                         </div>
                                     </div>
                                 </CardTitle>
                                 <CardDescription>
-                                    <Badge
-                                        variant={
-                                            product.isActive
-                                                ? "outline"
-                                                : "destructive"
-                                        }
-                                        className={
-                                            product.isActive
-                                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                                : ""
-                                        }
-                                    >
-                                        {product.isActive ? (
-                                            <span className="flex items-center gap-1">
-                                                <CheckCircle className="w-3 h-3" />{" "}
-                                                Aktif
-                                            </span>
-                                        ) : (
-                                            <span className="flex items-center gap-1">
-                                                <XCircle className="w-3 h-3" />{" "}
-                                                Nonaktif
-                                            </span>
+                                    <div className="italic text-sm text-muted-foreground">
+                                        Dibuat :{" "}
+                                        {formatDate(
+                                            product.createdAt,
+                                            formatters.longDateTime,
                                         )}
-                                    </Badge>
+                                    </div>
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="px-6 grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">

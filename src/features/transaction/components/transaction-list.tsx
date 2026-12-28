@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
     Search,
     SlidersHorizontal,
@@ -10,6 +10,7 @@ import {
     LayoutGrid,
     List,
     Loader2,
+    X,
 } from "lucide-react";
 import {
     Select,
@@ -39,16 +40,18 @@ import { TransactionGrid } from "./transaction-grid";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TransactionTable } from "./transaction-table";
 import LoadingSection from "@/components/shared/LoadingSection";
+import { StoreSettings } from "@/features/store/types/store-settings";
+import { DEFAULT_CURRENCY } from "@/types";
 
 interface Props {
     storeId: string;
     storeSlug: string;
-    currencyCode: string;
+    settings: StoreSettings | null;
 }
 export default function TransactionList({
     storeId,
     storeSlug,
-    currencyCode,
+    settings,
 }: Props) {
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
@@ -63,6 +66,11 @@ export default function TransactionList({
     // State ditaruh di parent component Anda
     const [activePreset, setActivePreset] = useState<DatePreset>("all");
     const { startDate, endDate } = getPresetDateRange(activePreset);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const handleClearSearch = () => {
+        setSearch("");
+        inputRef.current?.focus;
+    };
 
     const filters: FindTransactionsFilters = {
         storeId: storeId,
@@ -84,6 +92,7 @@ export default function TransactionList({
         totalPages: 1,
     };
 
+    const currencyCode = settings?.currencyCode ?? DEFAULT_CURRENCY;
     return (
         <main>
             <div className="space-y-4 w-full">
@@ -91,7 +100,7 @@ export default function TransactionList({
                     <div className="flex items-center justify-between pb-6">
                         <div className="flex items-center gap-2 w-full sm:justify-between">
                             {/* 🔍 SEARCH BAR (Muncul di Mobile & Desktop) */}
-                            <div className="relative flex-1 sm:w-80 sm:flex-initial">
+                            <div className="relative flex-1 flex-initial sm:w-80">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
                                 <Input
                                     value={search}
@@ -99,9 +108,20 @@ export default function TransactionList({
                                         setSearch(e.target.value);
                                         setPage(1);
                                     }}
-                                    placeholder="Cari invoice transaksi..."
-                                    className="h-8 px-2 text-sm pl-10 rounded-xl border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30 w-full"
+                                    placeholder="Cari invoice..."
+                                    className="h-9 px-2 text-sm pl-10 rounded-xl border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30 w-full"
                                 />
+                                {search && (
+                                    <button
+                                        type="button"
+                                        onClick={handleClearSearch}
+                                        title="Hapus pencarian"
+                                        aria-label="Hapus pencarian"
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    >
+                                        <X className="h-3.5 w-3.5" />
+                                    </button>
+                                )}
                             </div>
 
                             {/* 📱 MOBILE FILTER TRIGGER (Hanya muncul di layar < lg) */}

@@ -1,20 +1,18 @@
-import { Button } from "@/components/ui/button";
+import { getStoreSettings } from "@/features/store/actions/get-store-settings";
 import {
-    PlusCircle,
-    TrendingUp,
     ShoppingCart,
-    Package,
     Layers,
-    BarChart3,
     Calendar,
-    ArrowUpRight,
     ShoppingBag,
     Settings,
     ReceiptIcon,
     UsersRound,
-    Store,
     ArrowLeftRight,
     ChartColumn,
+    UserIcon,
+    UserPlus2,
+    Boxes,
+    PackageIcon,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -24,52 +22,67 @@ export default async function StoreDashboardPage({
     params: Promise<{ storeSlug: string }>;
 }) {
     const { storeSlug } = await params;
+    const response = await getStoreSettings(storeSlug);
+
+    // Type narrowing: cek response.success terlebih dahulu
+    if (!response.success) {
+        // Opsi A: Tampilkan pesan error / fallback
+        // return <div>{response.error}</div>;
+        // Opsi B: Jika tetap ingin halaman jalan pakai DEFAULT_CURRENCY
+    }
+
+    const settings = response.success ? response.data.settings : null;
 
     // Definisikan item menu agar kode lebih bersih dan mudah dirawat
     const quickMenus = [
         {
-            name: "Produk",
-            description: "Kelola stok, harga, dan variasi barang Anda.",
-            href: (slug: string) => `/stores/${slug}/products`,
-            icon: ShoppingBag,
-            color: "bg-blue-50 text-blue-600 border-blue-100/70",
-            hoverColor: "group-hover:bg-blue-600 group-hover:text-white",
-        },
-        {
-            name: "Kategori",
-            description: "Kelompokkan produk agar mudah ditemukan.",
-            href: (slug: string) => `/stores/${slug}/categories`,
-            icon: Layers,
-            color: "bg-amber-50 text-amber-600 border-amber-100/70",
-            hoverColor: "group-hover:bg-amber-600 group-hover:text-white",
-        },
-        {
-            name: "Riwayat Transaksi",
-            description: "Temukan riwayat transaksi yang telah tercatat",
-            href: (slug: string) => `/stores/${slug}/transactions`,
-            icon: ReceiptIcon,
-            color: "bg-emerald-50 text-emerald-600 border-emerald-100/70",
-            hoverColor: "group-hover:bg-emerald-600 group-hover:text-white",
-        },
-        {
-            name: "Member Toko",
-            description: "Kelola keanggotaan di toko anda",
-            href: (slug: string) => `/stores/${slug}/members`,
-            icon: UsersRound,
-            color: "bg-rose-50 text-rose-600 border-rose-100/70",
-            hoverColor: "group-hover:bg-rose-600 group-hover:text-white",
-        },
-
-        {
-            name: "Buka Kasir (POS)",
-            description:
-                "Mulai transaksi baru dengan pelanggan secara real-time.",
+            id: 1,
+            name: "Mulai Belanja (Kasir)",
+            description: "Mulai transaksi baru secara real-time",
             href: (slug: string) => `/stores/${slug}/checkout`,
             icon: ShoppingCart,
             color: "bg-emerald-50 text-emerald-600 border-emerald-100/70",
             hoverColor: "group-hover:bg-emerald-600 group-hover:text-white",
         },
         {
+            id: 2,
+            name: "Kategori",
+            description: "Kelompokkan produk agar mudah ditemukan",
+            href: (slug: string) => `/stores/${slug}/categories`,
+            icon: Boxes,
+            color: "bg-amber-50 text-amber-600 border-amber-100/70",
+            hoverColor: "group-hover:bg-amber-600 group-hover:text-white",
+        },
+
+        {
+            id: 3,
+            name: "Produk",
+            description: "Kelola stok, harga, dan variasi produk Anda",
+            href: (slug: string) => `/stores/${slug}/products`,
+            icon: PackageIcon,
+            color: "bg-blue-50 text-blue-600 border-blue-100/70",
+            hoverColor: "group-hover:bg-blue-600 group-hover:text-white",
+        },
+        {
+            id: 4,
+            name: "Pelanggan",
+            description: "Catat semua pembeli yang rutin berbelanja",
+            href: (slug: string) => `/stores/${slug}/customers`,
+            icon: UsersRound,
+            color: "bg-fuschia-50 text-fuchsia-600 border-fuchsia-100/70",
+            hoverColor: "group-hover:bg-fuchsia-600 group-hover:text-white",
+        },
+        {
+            id: 5,
+            name: "Transaksi",
+            description: "Temukan transaksi yang telah tercatat",
+            href: (slug: string) => `/stores/${slug}/transactions`,
+            icon: ReceiptIcon,
+            color: "bg-emerald-50 text-emerald-600 border-emerald-100/70",
+            hoverColor: "group-hover:bg-emerald-600 group-hover:text-white",
+        },
+        {
+            id: 6,
             name: "Laporan",
             description: "Analisa seluruh transaksi",
             href: (slug: string) => `/stores/${slug}/reports`,
@@ -78,6 +91,16 @@ export default async function StoreDashboardPage({
             hoverColor: "group-hover:bg-blue-600 group-hover:text-white",
         },
         {
+            id: 7,
+            name: "Member Toko",
+            description: "Kelola keanggotaan di toko anda",
+            href: (slug: string) => `/stores/${slug}/members`,
+            icon: UserPlus2,
+            color: "bg-rose-50 text-rose-600 border-rose-100/70",
+            hoverColor: "group-hover:bg-rose-600 group-hover:text-white",
+        },
+        {
+            id: 8,
             name: "Ganti Toko",
             description: "Buat baru atau bergabung ke toko lain",
             href: (slug: string) => `/stores`,
@@ -86,6 +109,7 @@ export default async function StoreDashboardPage({
             hoverColor: "group-hover:bg-fuchsia-800 group-hover:text-white",
         },
         {
+            id: 9,
             name: "Pengaturan Toko",
             description: "Sesuaikan profil dan kebijakan Toko",
             href: (slug: string) => `/stores/${slug}/settings`,
@@ -123,33 +147,70 @@ export default async function StoreDashboardPage({
             </div>
 
             {/* KANAN: Grid Menu Utama (2 Kolom di Layar Lebar) */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
                 {quickMenus.map((menu, idx) => {
                     const IconComponent = menu.icon;
+                    const isPrimary = menu.id == 1;
                     return (
                         <Link
-                            key={idx}
+                            key={menu.id ?? idx}
                             href={menu.href(storeSlug)}
                             className="group block"
                         >
-                            <div className="h-full bg-white p-6 rounded-[2rem] border border-slate-200/60 shadow-sm hover:shadow-md hover:border-slate-300/80 transition-all duration-300 flex flex-col justify-between relative overflow-hidden group-hover:-translate-y-1">
-                                {/* Efek Lingkaran Glow Halus saat Hover */}
-                                <div className="absolute -right-6 -top-6 w-24 h-24 bg-slate-50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                            <div
+                                className={`h-full p-6 rounded-[2rem] border transition-all duration-300 flex flex-col justify-between relative overflow-hidden group-hover:-translate-y-1 ${
+                                    isPrimary
+                                        ? "bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950 border-slate-800 shadow-lg shadow-slate-900/20 hover:shadow-xl hover:shadow-teal-900/25"
+                                        : "bg-white border-slate-200/60 shadow-sm hover:shadow-md hover:border-slate-300/80"
+                                }`}
+                            >
+                                {/* Efek Lingkaran Glow */}
+                                <div
+                                    className={`absolute -right-6 -top-6 w-28 h-28 rounded-full pointer-events-none transition-all duration-500 ${
+                                        isPrimary
+                                            ? "bg-teal-400/20 blur-2xl opacity-100 group-hover:scale-125"
+                                            : "bg-slate-50 opacity-0 group-hover:opacity-100"
+                                    }`}
+                                />
 
                                 <div className="space-y-4 relative z-10">
-                                    {/* Icon Wrapper */}
-                                    <div
-                                        className={`w-12 h-12 rounded-2xl flex items-center justify-center border shadow-sm transition-all duration-300 ${menu.color} ${menu.hoverColor}`}
-                                    >
-                                        <IconComponent className="w-5 h-5" />
+                                    {/* Baris Atas: Icon + Badge (khusus menu utama) */}
+                                    <div className="flex items-start justify-between">
+                                        <div
+                                            className={`w-12 h-12 rounded-2xl flex items-center justify-center border shadow-sm transition-all duration-300 ${
+                                                isPrimary
+                                                    ? "bg-teal-500 text-white border-teal-400/50 shadow-teal-500/30 group-hover:scale-105"
+                                                    : `${menu.color} ${menu.hoverColor}`
+                                            }`}
+                                        >
+                                            <IconComponent className="w-5 h-5" />
+                                        </div>
+
+                                        {isPrimary && (
+                                            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-400/30">
+                                                Utama
+                                            </span>
+                                        )}
                                     </div>
 
                                     {/* Teks Deskripsi */}
                                     <div className="space-y-1">
-                                        <h4 className="font-extrabold text-slate-800 text-base tracking-tight flex items-center gap-1.5">
+                                        <h4
+                                            className={`font-extrabold text-base tracking-tight flex items-center gap-1.5 ${
+                                                isPrimary
+                                                    ? "text-white"
+                                                    : "text-slate-800"
+                                            }`}
+                                        >
                                             {menu.name}
                                         </h4>
-                                        <p className="text-slate-400 text-xs font-semibold leading-relaxed">
+                                        <p
+                                            className={`text-xs font-semibold leading-relaxed ${
+                                                isPrimary
+                                                    ? "text-slate-300"
+                                                    : "text-slate-400"
+                                            }`}
+                                        >
                                             {menu.description}
                                         </p>
                                     </div>

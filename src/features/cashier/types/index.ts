@@ -1,8 +1,10 @@
 export interface CheckoutRequest {
     cashierName: string;
+    customerId: string | null;
     cart: CartItem[];
     isInstallment: boolean;
     paymentMethod: string;
+    note: string | null;
     subTotal: number;
     discountPercent: number;
     discountAmount: number;

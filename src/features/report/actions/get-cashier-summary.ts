@@ -1,12 +1,12 @@
 "use server";
 
 import { reportDateRangeSchema } from "@/features/report/schemas/report";
-import { CashierSummaryRow, ReportDateRange } from "../types";
+import { CashierSummaryRow } from "../types";
 import { getStoreBySlug } from "@/lib/store";
 import { UserAction } from "@/types";
 import { checkPermission } from "@/lib/permission";
 import { findCashierSummaryByStore } from "../repositories/find-cashier-summary";
-import { getErrorMessage } from "@/utils";
+import { getErrorMessage, ReportDateRange } from "@/utils";
 
 interface GetCashierInput {
     storeSlug: string;

@@ -152,13 +152,13 @@ export function CreateProductForm({ storeSlug }: CreateProductFormProps) {
             {/* INPUT UTAMA PRODUK */}
             <div className="grid grid-cols-1 gap-6 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
                 <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-700">
+                    <label className="text-sm font-semibold text-slate-700 flex items-center h-5">
                         Nama Produk
                     </label>
                     <div className="relative flex items-center">
                         <Input
                             {...register("name")}
-                            className="focus-visible:ring-teal-500"
+                            className="h-10 pr-10 focus-visible:ring-teal-500"
                         />
                         <div className="absolute right-2">
                             <VoiceMicButton
@@ -176,15 +176,15 @@ export function CreateProductForm({ storeSlug }: CreateProductFormProps) {
                     )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                     <div className="space-y-2">
-                        <label className="text-sm font-semibold text-slate-700">
+                        <label className="text-sm font-semibold text-slate-700 flex items-center h-5">
                             Merk
                         </label>
                         <div className="relative flex items-center">
                             <Input
                                 {...register("merk")}
-                                className="focus-visible:ring-teal-500 pr-10" // Tambah pr-10
+                                className="focus-visible:ring-teal-500 pr-10 h-10" // Tambah pr-10
                                 placeholder="Contoh: Tanpa Merk / Lokal"
                             />
                             <div className="absolute right-2">
@@ -213,7 +213,7 @@ export function CreateProductForm({ storeSlug }: CreateProductFormProps) {
                             )}
                         </label>
                         <select
-                            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition"
+                            className="w-full h-10 rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition"
                             {...register("categoryId")}
                         >
                             <option value="">Pilih Kategori</option>
@@ -232,13 +232,13 @@ export function CreateProductForm({ storeSlug }: CreateProductFormProps) {
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-700">
+                    <label className="text-sm font-semibold text-slate-700 flex items-center h-5">
                         Deskripsi
                     </label>
                     <div className="relative">
                         <Textarea
                             {...register("description")}
-                            rows={4}
+                            rows={5}
                             className="focus-visible:ring-teal-500 pr-10" // Tambah pr-10
                         />
                         <div className="absolute right-2 top-2">

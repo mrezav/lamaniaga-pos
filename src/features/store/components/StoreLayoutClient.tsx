@@ -18,6 +18,8 @@ import {
     ChartColumn,
     ArrowLeftRight,
     Settings,
+    UsersIcon,
+    UserPlus2,
 } from "lucide-react";
 import { ProfileRow, StoreMemberRow, StoreRow } from "@/db/schema";
 import { Button } from "@/components/ui/button";
@@ -77,6 +79,11 @@ export function StoreLayoutClient({
             icon: PackageIcon,
         },
         {
+            name: "Pelanggan",
+            href: `/stores/${store.slug}/customers`,
+            icon: UsersIcon,
+        },
+        {
             name: "Transaksi",
             href: `/stores/${store.slug}/transactions`,
             icon: ReceiptIcon,
@@ -92,7 +99,7 @@ export function StoreLayoutClient({
         menuItems.push({
             name: "Member Toko",
             href: `/stores/${store.slug}/members`,
-            icon: UsersRound,
+            icon: UserPlus2,
         });
     }
 
@@ -107,7 +114,11 @@ export function StoreLayoutClient({
         edit: "Ubah Data",
     };
     const currentPage = pathname.split("/").pop() || "";
-    const title = routeLabels[currentPage] || currentPage;
+    const currentModule = pathname.split("/").at(-2) || "";
+    const pageName: string = routeLabels[currentPage]
+        ? currentPage
+        : currentModule;
+    const title = routeLabels[pageName];
 
     const handleLogout = async () => {
         try {

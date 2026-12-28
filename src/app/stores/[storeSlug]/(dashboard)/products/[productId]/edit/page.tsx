@@ -29,24 +29,23 @@ export default async function CreateProductPage({
     const initialData = editProductSchema.parse(data);
 
     return (
-        <div className="bg-white p-8 md:p-12 rounded-[2rem] border border-slate-200/60 shadow-sm flex flex-col min-h-105 space-y-6 w-full">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                        Edit Produk
-                    </h1>
-                    <p className="text-sm text-slate-500 mt-1">
-                        Edit produk untuk toko Anda. Pilih single product atau
-                        varian produk.
-                    </p>
-                </div>
+        <div className="bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/60 shadow-sm flex flex-col min-h-105 space-y-6 w-full">
+            <div className="border-b border-slate-100 p-2">
                 <Link
                     href={`/stores/${storeSlug}/products`}
-                    className="inline-flex items-center text-xs font-medium text-slate-500 hover:text-slate-900 gap-1 w-fit transition-colors"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900 mb-3 w-fit"
                 >
                     <ChevronLeft className="h-3.5 w-3.5" /> Kembali ke Daftar
                     Produk
                 </Link>
+                <div>
+                    <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+                        Perbarui Produk
+                    </h1>
+                    <p className="text-sm text-slate-500 mt-1">
+                        Perbarui informasi produk di toko anda.
+                    </p>
+                </div>
             </div>
             <div className="w-full">
                 <EditProductForm

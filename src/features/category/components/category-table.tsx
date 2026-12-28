@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useCategories } from "../hooks/use-categories";
 import { useDebounce } from "@/hooks/use-debounce";
 import {
@@ -27,11 +27,14 @@ import {
     Search,
     Edit2,
     Trash2,
+    X,
+    Plus,
 } from "lucide-react";
 import { useCategoryMutations } from "../hooks/use-category-mutation";
 import { redirect } from "next/navigation";
 import { DeleteConfirmDialog } from "@/components/shared/DeleteConfirmDialog";
 import { getErrorMessage } from "@/utils";
+import Link from "next/link";
 
 export function CategoryTable({ storeSlug }: { storeSlug: string }) {
     const [search, setSearch] = useState("");
@@ -39,6 +42,12 @@ export function CategoryTable({ storeSlug }: { storeSlug: string }) {
     const [limit, setLimit] = useState(5);
     const [sort, setSort] = useState("createdAt-desc");
     const { deleteCategory, isDeleting } = useCategoryMutations(storeSlug);
+
+    const inputRef = useRef<HTMLInputElement>(null);
+    const handleClearSearch = () => {
+        setSearch("");
+        inputRef.current?.focus();
+    };
 
     async function handleDelete(id: string) {
         try {
@@ -84,9 +93,10 @@ export function CategoryTable({ storeSlug }: { storeSlug: string }) {
 
     return (
         <div className="space-y-4 w-full">
-            <div className="flex flex-col sm:flex-row gap-3 justify-between items-center w-full">
-                <div className="relative w-full sm:w-80">
-                    <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
+            <div className="flex flex-col sm:flex-row gap-2 justify-between items-stretch sm:items-center w-full">
+                {/* Input Pencarian (lebih pendek & ramping) */}
+                <div className="relative w-full sm:w-64">
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                     <Input
                         placeholder="Cari nama kategori..."
                         value={search}
@@ -94,11 +104,38 @@ export function CategoryTable({ storeSlug }: { storeSlug: string }) {
                             setSearch(e.target.value);
                             setPage(1);
                         }}
-                        className="pl-10 h-11 rounded-xl border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30 w-full"
+                        className="pl-8 pr-8 h-8 text-xs rounded-lg border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30 w-full"
                     />
+                    {search && (
+                        <button
+                            type="button"
+                            onClick={handleClearSearch}
+                            title="Hapus pencarian"
+                            aria-label="Hapus pencarian"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        >
+                            <X className="h-3 w-3" />
+                        </button>
+                    )}
                 </div>
 
-                <div className="w-full sm:w-auto flex justify-end">
+                {/* Pembungkus Button + Select */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                    <Button
+                        asChild
+                        className="w-full sm:w-auto h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white shadow-sm shrink-0"
+                    >
+                        <Link
+                            href={`/stores/${storeSlug}/categories/create`}
+                            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                        >
+                            <Plus className="h-3.5 w-3.5 shrink-0" />
+                            <span className="text-xs font-medium tracking-tight">
+                                Tambah Kategori
+                            </span>
+                        </Link>
+                    </Button>
+
                     <Select
                         value={sort}
                         onValueChange={(v) => {
@@ -106,18 +143,26 @@ export function CategoryTable({ storeSlug }: { storeSlug: string }) {
                             setPage(1);
                         }}
                     >
-                        <SelectTrigger className="w-full sm:w-44 h-11 rounded-xl border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30">
+                        <SelectTrigger className="w-full sm:w-36 h-8 text-xs rounded-lg border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30">
                             <SelectValue />
                         </SelectTrigger>
-                        <SelectContent className="rounded-xl">
-                            <SelectItem value="createdAt-desc">
+                        <SelectContent className="rounded-lg">
+                            <SelectItem
+                                value="createdAt-desc"
+                                className="text-xs"
+                            >
                                 Terbaru
                             </SelectItem>
-                            <SelectItem value="createdAt-asc">
+                            <SelectItem
+                                value="createdAt-asc"
+                                className="text-xs"
+                            >
                                 Terlama
                             </SelectItem>
-                            <SelectItem value="name-asc">Nama (A-Z)</SelectItem>
-                            <SelectItem value="name-desc">
+                            <SelectItem value="name-asc" className="text-xs">
+                                Nama (A-Z)
+                            </SelectItem>
+                            <SelectItem value="name-desc" className="text-xs">
                                 Nama (Z-A)
                             </SelectItem>
                         </SelectContent>
@@ -133,13 +178,19 @@ export function CategoryTable({ storeSlug }: { storeSlug: string }) {
                     </div>
                 ) : (
                     <Table>
-                        <TableHeader>
+                        <TableHeader className="bg-blue-400 dark:bg-sky-500 font-bold">
                             <TableRow>
-                                <TableHead className="text-center">#</TableHead>
-                                <TableHead>Nama Kategori</TableHead>
-                                <TableHead>Slug</TableHead>
+                                <TableHead className="w-1/12 text-center">
+                                    #
+                                </TableHead>
+                                <TableHead className="w-1/6">
+                                    Nama Kategori
+                                </TableHead>
+                                <TableHead className="w-1/6">Slug</TableHead>
                                 <TableHead>Deskripsi</TableHead>
-                                <TableHead>Aksi</TableHead>
+                                <TableHead className="w-1/6 text-center">
+                                    Aksi
+                                </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -176,12 +227,8 @@ export function CategoryTable({ storeSlug }: { storeSlug: string }) {
                                                 size="sm"
                                                 className="rounded-lg bg-amber-400 hover:bg-amber-500 hover:cursor-pointer text-white"
                                             >
-                                                {/* <Link
-                                                    href={`/stores/${storeSlug}/categories/${cat.id}/edit`}
-                                                > */}
                                                 <Edit2 className="h-4 w-4 mr-2" />
                                                 Ubah
-                                                {/* </Link> */}
                                             </Button>
                                             <DeleteConfirmDialog
                                                 onConfirm={() =>

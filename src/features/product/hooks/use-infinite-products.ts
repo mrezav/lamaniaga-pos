@@ -55,11 +55,11 @@ export function useInfiniteProducts(params: Omit<FindProductsParams, "page">) {
                 throw new Error("Gagal mengambil data produk");
             }
 
-            console.log(
-                `Page ${pageParam} fetched:`,
-                response.data.items.length,
-                "items",
-            );
+            // console.log(
+            //     `Page ${pageParam} fetched:`,
+            //     response.data.items.length,
+            //     "items",
+            // );
 
             // Mengembalikan object `result` (InfiniteProductsResponse) secara langsung
             return response.data;

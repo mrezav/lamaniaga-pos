@@ -1,3 +1,5 @@
+"use client";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Edit2, Trash2, Image, Eye, MoreHorizontal } from "lucide-react";
 import { ProductListItem } from "../types";
-import { formatIDR } from "@/utils";
+import { formatCurrency } from "@/utils";
 import { DeleteConfirmDialog } from "@/components/shared/DeleteConfirmDialog";
 
 interface Props {
@@ -18,6 +20,7 @@ interface Props {
     handleEdit: (id: string) => void;
     handleDelete: (id: string) => void;
     isDeleting: boolean;
+    currencyCode: string;
 }
 
 export function ProductCard({
@@ -26,6 +29,7 @@ export function ProductCard({
     handleEdit,
     handleDelete,
     isDeleting,
+    currencyCode,
 }: Props) {
     const prices = item.variants.map((v) => Number(v.price));
     const minPrice = Math.min(...prices);
@@ -33,9 +37,9 @@ export function ProductCard({
     const totalStock = item.variants.reduce((acc, v) => acc + v.stock, 0);
 
     return (
-        <Card className="group overflow-hidden rounded-xl border bg-card text-card-foreground transition-all duration-300 hover:shadow-md flex flex-col h-full p-0">
+        <Card className="group overflow-hidden rounded-xl border bg-card text-card-foreground transition-all duration-300 hover:shadow-md flex flex-col h-full p-0 gap-0">
             {/* 1. Image Container (Rasio diubah ke 3:4 agar tidak terlalu panjang) */}
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+            <div className="relative aspect-square w-full overflow-hidden bg-muted">
                 {item.imageUrl ? (
                     <img
                         onClick={() => handleDetail(item.id)}
@@ -114,15 +118,15 @@ export function ProductCard({
             </div>
 
             {/* 2. Informasi Produk (Dibuat super padat) */}
-            <CardContent className="p-3 flex flex-col justify-between flex-1 gap-3">
+            <CardContent className="p-3 flex flex-col justify-between flex-1 gap-1">
                 <div className="space-y-1">
                     {/* Baris Atas: Nama Produk */}
-                    <h3 className="font-semibold text-foreground text-sm leading-snug tracking-tight line-clamp-1">
+                    <span className="font-semibold text-foreground text-sm leading-snug tracking-tight line-clamp-1">
                         {item.name}
-                    </h3>
+                    </span>
 
                     {/* Baris Tengah: Info Stok & Varian yang Sejajar dan Rapi */}
-                    <div className="flex items-center justify-between text-xs text-muted-foreground pt-0.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 text-xs text-muted-foreground">
                         <div className="flex items-center gap-1">
                             {/* <Box className="h-3.5 w-3.5 text-muted-foreground/70" /> */}
                             <span>
@@ -138,7 +142,8 @@ export function ProductCard({
                                 </strong>
                             </span>
                         </div>
-                        <div className="flex gap-1 max-w-[50%] overflow-hidden">
+
+                        <div className="flex flex-wrap items-center gap-1 sm:max-w-[50%] sm:justify-end">
                             {item.variants.slice(0, 3).map((v) => (
                                 <span
                                     key={v.id}
@@ -157,16 +162,17 @@ export function ProductCard({
                 </div>
 
                 {/* Baris Bawah: Harga */}
-                <div className="pt-2 border-t border-border/50 flex items-center justify-between">
+                <div className="flex flex-col items-start justify-between border-t border-border/50">
                     <span className="text-xs md:text-sm text-muted-foreground tracking-wider">
                         Harga
                     </span>
-                    <div className="font-bold text-emerald-600 text-xs md:text-sm">
+                    <div className="font-bold text-primary text-xs md:text-sm">
                         {item.variants.length == 1 ? (
-                            <div>{formatIDR(minPrice)}</div>
+                            <div>{formatCurrency(minPrice, currencyCode)}</div>
                         ) : (
                             <div>
-                                {formatIDR(minPrice)} ~ {formatIDR(maxPrice)}
+                                {formatCurrency(minPrice, currencyCode)} ~{" "}
+                                {formatCurrency(maxPrice, currencyCode)}
                             </div>
                         )}
                     </div>

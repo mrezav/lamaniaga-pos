@@ -120,3 +120,9 @@ export function calculateTotals({
         grandTotal,
     };
 }
+
+export function normalizeRate(value: unknown): number {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return 0;
+    return Math.min(100, Math.max(0, num));
+}

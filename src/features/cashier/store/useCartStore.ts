@@ -9,6 +9,12 @@ import {
     CalculateTotalsResult,
 } from "@/utils/calculation";
 
+export interface SelectedCustomer {
+    id: string | null;
+    name: string | null;
+    phone: string | null;
+}
+
 // Omit subTotal & discountPercent karena keduanya sudah diambil otomatis dari state store
 export type CartTotalsOptions = Omit<
     CalculateTotalsInput,
@@ -24,6 +30,9 @@ interface CartState {
     setDiscountPercent: (percent: number) => void;
     // Ubah harga produk
     setCustomPrice: (id: string, newPrice: number) => void;
+
+    selectedCustomer: SelectedCustomer | null;
+    setSelectedCustomer: (customer: SelectedCustomer | null) => void;
 
     addToCart: (product: Omit<CartItem, "quantity">) => void;
     removeFromCart: (id: string) => void;
@@ -42,6 +51,9 @@ export const useCartStore = create<CartState>((set, get) => ({
     setSheetOpen: (open: boolean) => set({ isSheetOpen: open }),
     discountPercent: 0,
     setDiscountPercent: (percent: number) => set({ discountPercent: percent }),
+
+    selectedCustomer: null,
+    setSelectedCustomer: (customer) => set({ selectedCustomer: customer }),
 
     setCustomPrice: (id: string, newPrice: number) => {
         set((state) => ({
@@ -128,7 +140,8 @@ export const useCartStore = create<CartState>((set, get) => ({
         }));
     },
 
-    clearCart: () => set({ cart: [], discountPercent: 0 }),
+    clearCart: () =>
+        set({ cart: [], discountPercent: 0, selectedCustomer: null }),
 
     getTotals: (options) => {
         const { cart, discountPercent } = get();

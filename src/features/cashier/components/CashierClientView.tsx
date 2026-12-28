@@ -30,6 +30,9 @@ import ScrollContainer from "react-indiana-drag-scroll";
 import { DiscountModal } from "./DiscountModal";
 import { useStoreSettings } from "@/features/store/hooks/use-store-settings";
 import { CartSummarySection } from "./CartSummarySection";
+import { DEFAULT_CURRENCY } from "@/types";
+import { CustomerSelector } from "@/features/customers/components/CustomerSelector";
+import { normalizeRate } from "@/utils/calculation";
 
 interface Props {
     storeSlug: string;
@@ -51,17 +54,22 @@ export default function CashierClientView({ storeSlug }: Props) {
 
     // Contoh setting toko (dari props / hook storeSettings):
     const taxEnabled = settings?.taxEnabled ?? false;
-    const taxName = settings?.taxName ?? "PPN";
-    const taxRate = settings?.taxRate ?? 0;
+    const taxName = taxEnabled ? (settings?.taxName ?? "") : "";
+    const taxRate = taxEnabled ? normalizeRate(settings?.taxRate) : 0;
 
     const serviceChargeEnabled = settings?.serviceChargeEnabled ?? false;
-    const serviceChargeRate = settings?.serviceChargeRate ?? 0;
+    const serviceChargeRate = serviceChargeEnabled
+        ? normalizeRate(settings?.serviceChargeRate)
+        : 0;
+
     const roundingMode = settings?.roundingMode ?? "none";
     const allowCustomPrice = settings?.allowCustomPrice ?? false;
     const requireCustomerForOrder = settings?.requireCustomerForOrder ?? false;
 
     const allowManualDiscount = settings?.allowManualDiscount ?? false;
     const maxDiscountPercent = settings?.maxDiscountPercent ?? 100;
+
+    const currencyCode = settings?.currencyCode ?? DEFAULT_CURRENCY;
 
     const handleDiscount = () => {
         if (!allowManualDiscount || cart.length === 0) return;
@@ -189,7 +197,7 @@ export default function CashierClientView({ storeSlug }: Props) {
                         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="text"
-                            placeholder="Cari atau scan... (F1)"
+                            placeholder="Cari nama produk..."
                             className="pl-9 py-5 bg-muted/50"
                             onChange={(e) => setSearch(e.target.value)}
                         />
@@ -327,13 +335,18 @@ export default function CashierClientView({ storeSlug }: Props) {
                                 roundingAmount={roundingAmount}
                                 grandTotal={grandTotal}
                             />
+                            <div className="pt-2 border-t">
+                                <CustomerSelector
+                                    storeSlug={storeSlug}
+                                ></CustomerSelector>
+                            </div>
                             <Button
                                 size="lg"
                                 className="w-full font-bold cursor-pointer"
                                 disabled={cart.length === 0}
                                 onClick={() => setIsPaymentOpen(true)}
                             >
-                                PROSES BAYAR (F2)
+                                Lakukan Pembayaran
                             </Button>
                         </div>
                     </div>
@@ -363,8 +376,8 @@ export default function CashierClientView({ storeSlug }: Props) {
                         className="h-[85dvh] max-h-[85dvh] rounded-t-2xl !flex !flex-col !overflow-hidden p-4 gap-0"
                     >
                         {/* 1. HEADER KERANJANG (Terkunci di atas) */}
-                        <SheetHeader className="border-b pb-2.5 shrink-0 text-left">
-                            <div className="flex items-center justify-between pr-6">
+                        <SheetHeader className="border-b pb-2 shrink-0">
+                            <div className="flex items-right justify-between">
                                 <SheetTitle className="text-sm font-bold flex items-center gap-2">
                                     <ShoppingCart className="h-4 w-4" />{" "}
                                     Keranjang (
@@ -373,7 +386,7 @@ export default function CashierClientView({ storeSlug }: Props) {
                                 <div className="flex items-center gap-1">
                                     {allowManualDiscount && cart.length > 0 && (
                                         <Button
-                                            variant="ghost"
+                                            variant="outline"
                                             size="sm"
                                             disabled={cart.length === 0}
                                             className="text-xs text-teal-600 h-7 px-2"
@@ -386,7 +399,7 @@ export default function CashierClientView({ storeSlug }: Props) {
                                     )}
                                     {cart.length > 0 && (
                                         <Button
-                                            variant="ghost"
+                                            variant="outline"
                                             size="sm"
                                             className="text-xs text-destructive h-7 px-2"
                                             onClick={clearCart}
@@ -433,13 +446,18 @@ export default function CashierClientView({ storeSlug }: Props) {
                                 roundingAmount={roundingAmount}
                                 grandTotal={grandTotal}
                             />
+                            <div className="pt-2 border-t">
+                                <CustomerSelector
+                                    storeSlug={storeSlug}
+                                ></CustomerSelector>
+                            </div>
                             <Button
                                 size="lg"
                                 className="w-full font-bold py-5 rounded-xl"
                                 disabled={cart.length === 0}
                                 onClick={() => setIsPaymentOpen(true)}
                             >
-                                Bayar Sekarang
+                                Lakukan Pembayaran
                             </Button>
                         </div>
                     </SheetContent>
@@ -450,8 +468,10 @@ export default function CashierClientView({ storeSlug }: Props) {
             <PaymentModal
                 profile={profile}
                 storeSlug={storeSlug}
+                currencyCode={currencyCode}
                 isOpen={isPaymentOpen}
                 onOpenChange={setIsPaymentOpen}
+                requireCustomerForOrder={requireCustomerForOrder}
             />
 
             <DiscountModal

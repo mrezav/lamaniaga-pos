@@ -49,7 +49,7 @@ export async function verifyAndDeductStock(
         // Validasi Stok real-time setelah di-lock
         if (dbStock < cartItem.quantity) {
             throw new Error(
-                `Stok terbaru untuk ${dbItem.productName} (${dbItem.sku}) tidak mencukupi.`,
+                `Stok terbaru ${dbItem.productName} (${dbItem.sku}) tidak mencukupi.`,
             );
         }
 
