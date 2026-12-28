@@ -19,8 +19,7 @@ export function useCheckoutMutation(storeSlug: string) {
             toast.success("Transaksi berhasil");
         },
         onError: (err) => {
-            console.log(err);
-            toast.error("Transaksi gagal");
+            toast.error(err.message);
         },
     });
 }

@@ -4,6 +4,7 @@ export interface CheckoutRequest {
     cart: CartItem[];
     isInstallment: boolean;
     paymentMethod: string;
+    note: string | null;
     subTotal: number;
     discountPercent: number;
     discountAmount: number;

@@ -32,6 +32,7 @@ import { useStoreSettings } from "@/features/store/hooks/use-store-settings";
 import { CartSummarySection } from "./CartSummarySection";
 import { DEFAULT_CURRENCY } from "@/types";
 import { CustomerSelector } from "@/features/customers/components/CustomerSelector";
+import { normalizeRate } from "@/utils/calculation";
 
 interface Props {
     storeSlug: string;
@@ -53,11 +54,14 @@ export default function CashierClientView({ storeSlug }: Props) {
 
     // Contoh setting toko (dari props / hook storeSettings):
     const taxEnabled = settings?.taxEnabled ?? false;
-    const taxName = settings?.taxName ?? "PPN";
-    const taxRate = settings?.taxRate ?? 0;
+    const taxName = taxEnabled ? (settings?.taxName ?? "") : "";
+    const taxRate = taxEnabled ? normalizeRate(settings?.taxRate) : 0;
 
     const serviceChargeEnabled = settings?.serviceChargeEnabled ?? false;
-    const serviceChargeRate = settings?.serviceChargeRate ?? 0;
+    const serviceChargeRate = serviceChargeEnabled
+        ? normalizeRate(settings?.serviceChargeRate)
+        : 0;
+
     const roundingMode = settings?.roundingMode ?? "none";
     const allowCustomPrice = settings?.allowCustomPrice ?? false;
     const requireCustomerForOrder = settings?.requireCustomerForOrder ?? false;
@@ -193,7 +197,7 @@ export default function CashierClientView({ storeSlug }: Props) {
                         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="text"
-                            placeholder="Cari atau scan... (F1)"
+                            placeholder="Cari nama produk..."
                             className="pl-9 py-5 bg-muted/50"
                             onChange={(e) => setSearch(e.target.value)}
                         />
@@ -342,7 +346,7 @@ export default function CashierClientView({ storeSlug }: Props) {
                                 disabled={cart.length === 0}
                                 onClick={() => setIsPaymentOpen(true)}
                             >
-                                PROSES BAYAR (F2)
+                                Lakukan Pembayaran
                             </Button>
                         </div>
                     </div>
@@ -453,7 +457,7 @@ export default function CashierClientView({ storeSlug }: Props) {
                                 disabled={cart.length === 0}
                                 onClick={() => setIsPaymentOpen(true)}
                             >
-                                Bayar Sekarang
+                                Lakukan Pembayaran
                             </Button>
                         </div>
                     </SheetContent>
@@ -467,6 +471,7 @@ export default function CashierClientView({ storeSlug }: Props) {
                 currencyCode={currencyCode}
                 isOpen={isPaymentOpen}
                 onOpenChange={setIsPaymentOpen}
+                requireCustomerForOrder={requireCustomerForOrder}
             />
 
             <DiscountModal

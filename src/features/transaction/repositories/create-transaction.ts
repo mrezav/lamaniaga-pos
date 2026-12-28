@@ -42,6 +42,7 @@ export interface CreateTransactionInput {
     customerName?: string | null;
     customerPhone?: string | null;
     paymentMethod: PaymentMethod;
+    note?: string | null;
     amountPaid: number;
     items: CreateTransactionItemInput[];
 }
@@ -114,7 +115,9 @@ export async function createCheckoutInvoice(
                     transactionId: newTransaction.id,
                     amountPaid: input.amountPaid.toString(),
                     paymentMethod: input.paymentMethod,
-                    note: `Pembayaran cicilan awal sebesar Rp ${input.amountPaid.toLocaleString("id-ID")}`,
+                    note:
+                        input.note ??
+                        `Pembayaran cicilan awal sebesar ${input.amountPaid.toString()}`,
                 });
             }
         } else {
@@ -123,7 +126,7 @@ export async function createCheckoutInvoice(
                     transactionId: newTransaction.id,
                     amountPaid: input.totalAmount.toString(), // Pembayaran lunas mengambil total amount dari tx
                     paymentMethod: input.paymentMethod,
-                    note: "Pembayaran lunas di kasir",
+                    note: input.note ?? "Pembayaran lunas di kasir",
                 });
             }
         }

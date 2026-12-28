@@ -10,7 +10,7 @@ import { verifyAndDeductStock } from "../repositories/verify-stock";
 import { createCheckoutInvoice } from "../repositories/create-transaction";
 import { PaymentMethod, PaymentStatus } from "@/db/schema";
 import { findStoreSettingsByStoreId } from "@/features/store/repositories/find-store-settings";
-import { calculateTotals } from "@/utils/calculation";
+import { calculateTotals, normalizeRate } from "@/utils/calculation";
 import { mapToStoreSettings } from "@/features/store/repositories/map-to-store-settings";
 import { verifyAuth } from "@/lib/auth";
 import { findCustomerByIdAndStoreId } from "@/features/customers/repositories/find-one";
@@ -71,16 +71,24 @@ export async function checkoutAction(
                 );
             }
 
+            const taxEnabled = settings?.taxEnabled ?? false;
+            const taxRate = taxEnabled ? normalizeRate(settings?.taxRate) : 0;
+            const serviceChargeEnabled =
+                settings?.serviceChargeEnabled ?? false;
+            const serviceChargeRate = serviceChargeEnabled
+                ? normalizeRate(settings?.serviceChargeRate)
+                : 0;
+
             // Hitung ulang total menggunakan helper yang sama dengan yang dipakai di sisi client
             const serverTotals = calculateTotals({
                 subTotal: stockProcess.subtotal,
                 discountPercent: payload.discountPercent,
                 allowManualDiscount: settingsData.allowManualDiscount,
                 maxDiscountPercent: settingsData.maxDiscountPercent,
-                taxEnabled: settingsData.taxEnabled,
-                taxRate: settingsData.taxRate,
-                serviceChargeEnabled: settingsData.serviceChargeEnabled,
-                serviceChargeRate: settingsData.serviceChargeRate,
+                taxEnabled: taxEnabled,
+                taxRate: taxRate,
+                serviceChargeEnabled: serviceChargeEnabled,
+                serviceChargeRate: serviceChargeRate,
                 roundingMode: settingsData.roundingMode,
             });
 
@@ -109,9 +117,9 @@ export async function checkoutAction(
                     subtotal: serverTotals.subTotal,
                     discountPercent: serverTotals.effectiveDiscountPercent,
                     discount: serverTotals.discountAmount,
-                    serviceChargeRate: settingsData.serviceChargeRate,
+                    serviceChargeRate: serviceChargeRate,
                     serviceCharge: serverTotals.serviceChargeAmount,
-                    taxRate: settingsData.taxRate,
+                    taxRate: taxRate,
                     tax: serverTotals.taxAmount,
                     rounding: serverTotals.roundingAmount,
                     totalAmount: serverTotals.grandTotal, // Total tagihan
@@ -122,6 +130,7 @@ export async function checkoutAction(
                     customerName: customerName,
                     customerPhone: customerPhone,
                     paymentMethod: payload.paymentMethod as PaymentMethod,
+                    note: payload.note,
                     amountPaid: payload.cashAmount,
                     items: stockProcess.items, // <-- Menggunakan data hasil join di repository stock
                 },
