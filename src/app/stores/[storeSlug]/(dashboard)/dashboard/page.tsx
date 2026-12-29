@@ -1,18 +1,21 @@
 import { getStoreSettings } from "@/features/store/actions/get-store-settings";
+import { StorePreviewCard } from "@/features/store/components/StorePreviewCard";
+import { UserAction } from "@/types";
 import {
     ShoppingCart,
-    Layers,
     Calendar,
-    ShoppingBag,
     Settings,
     ReceiptIcon,
     UsersRound,
     ArrowLeftRight,
     ChartColumn,
-    UserIcon,
     UserPlus2,
     Boxes,
     PackageIcon,
+    AlertTriangle,
+    Clock,
+    ChevronRight,
+    Receipt,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -31,6 +34,7 @@ export default async function StoreDashboardPage({
         // Opsi B: Jika tetap ingin halaman jalan pakai DEFAULT_CURRENCY
     }
 
+    const store = response.success ? response.data.store : null;
     const settings = response.success ? response.data.settings : null;
 
     // Definisikan item menu agar kode lebih bersih dan mudah dirawat
@@ -119,30 +123,118 @@ export default async function StoreDashboardPage({
         },
     ];
 
+    // Contoh struktur data notifikasi (nanti bisa diganti dari hasil query DB/API)
+    const notifications = [
+        {
+            id: "low-stock",
+            title: "Stok Menipis",
+            description: "3 produk mendekati batas stok minimum.",
+            href: `/${storeSlug}/products?filter=low-stock`,
+            icon: AlertTriangle,
+            tone: "text-amber-400 bg-amber-500/10 border-amber-500/20",
+        },
+        {
+            id: "due-transactions",
+            title: "Transaksi Jatuh Tempo",
+            description: "2 tagihan/cicilan perlu ditindaklanjuti hari ini.",
+            href: `/${storeSlug}/transactions?status=due`,
+            icon: Clock,
+            tone: "text-rose-400 bg-rose-500/10 border-rose-500/20",
+        },
+        {
+            id: "pending-transactions",
+            title: "Transaksi Pending",
+            description: "4 transaksi menunggu pembayaran.",
+            href: `/${storeSlug}/transactions?status=pending`,
+            icon: Receipt,
+            tone: "text-sky-400 bg-sky-500/10 border-sky-500/20",
+        },
+    ];
+
     return (
         <div className="space-y-8 animate-in fade-in duration-500 w-full">
             {/* Welcome Section */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 to-[#1E293B] p-8 rounded-3xl text-white border border-[#334155]/20 shadow-xl shadow-slate-900/5 relative overflow-hidden">
-                <div className="absolute right-0 top-0 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-                <div className="relative space-y-2">
-                    <h1 className="text-xl font-extrabold tracking-tight">
-                        Selamat Datang Kembali!
-                    </h1>
-                    <p className="text-slate-400 text-sm font-medium">
-                        Kelola aktivitas harian, data transaksi, dan laporan
-                        performa toko Anda dari sini.
-                    </p>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+                {/* StorePreviewCard: di atas saat mobile, di kiri (1/3) saat desktop */}
+                <div className="lg:col-span-1">
+                    {store && settings && (
+                        <div className="order-1 lg:order-2 lg:col-span-1">
+                            <StorePreviewCard
+                                className="h-full"
+                                name={store.name}
+                                phoneNumber={store.phoneNumber}
+                                address={store.address}
+                                bannerUrl={store.bannerUrl}
+                                logoUrl={store.logoUrl}
+                                isActive={store.isActive}
+                                timezone={settings.timezone}
+                                currencyCode={settings.currencyCode}
+                                joinCode={store.joinCode}
+                            />
+                        </div>
+                    )}
                 </div>
-                <div className="relative shrink-0 flex items-center gap-2 bg-slate-800/60 border border-slate-700/50 px-4 py-2.5 rounded-2xl text-xs font-mono text-slate-300">
-                    <Calendar className="w-4 h-4 text-blue-400" />
-                    <span>
-                        {new Date().toLocaleDateString("id-ID", {
-                            weekday: "long",
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                        })}
-                    </span>
+
+                {/* Selamat Datang + List Notifikasi: di bawah saat mobile, di kanan (2/3) saat desktop */}
+                <div className="lg:col-span-2 flex flex-col justify-between gap-6 bg-gradient-to-r from-slate-900 to-[#1E293B] p-6 sm:p-8 rounded-3xl text-white border border-[#334155]/20 shadow-xl shadow-slate-900/5 relative overflow-hidden">
+                    <div className="absolute right-0 top-0 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
+
+                    {/* Header Selamat Datang */}
+                    <div className="relative flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                        <div className="space-y-1.5">
+                            <h1 className="text-xl font-extrabold tracking-tight">
+                                Selamat Datang Kembali!
+                            </h1>
+                            <p className="text-slate-400 text-sm font-medium">
+                                Kelola aktivitas harian, data transaksi, dan
+                                laporan performa toko Anda dari sini.
+                            </p>
+                        </div>
+                        <div className="relative shrink-0 w-fit flex items-center gap-2 bg-slate-800/60 border border-slate-700/50 px-4 py-2.5 rounded-2xl text-xs font-mono text-slate-300">
+                            <Calendar className="w-4 h-4 text-blue-400 shrink-0" />
+                            <span>
+                                {new Date().toLocaleDateString("id-ID", {
+                                    weekday: "long",
+                                    year: "numeric",
+                                    month: "long",
+                                    day: "numeric",
+                                })}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* List Notifikasi */}
+                    {notifications.length > 0 && (
+                        <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-700/50 pt-5">
+                            {notifications.map((item) => {
+                                const Icon = item.icon;
+                                return (
+                                    <Link
+                                        key={item.id}
+                                        href={item.href}
+                                        className="group flex flex-col justify-between gap-3 rounded-2xl border border-slate-700/50 bg-slate-800/40 p-3.5 transition hover:bg-slate-800/80 hover:border-slate-600"
+                                    >
+                                        <div className="flex items-start justify-between gap-2">
+                                            <div
+                                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${item.tone}`}
+                                            >
+                                                <Icon className="h-4 w-4" />
+                                            </div>
+                                            <ChevronRight className="h-4 w-4 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-300" />
+                                        </div>
+                                        <div className="space-y-0.5">
+                                            <p className="text-xs font-semibold text-slate-100">
+                                                {item.title}
+                                            </p>
+                                            <p className="text-[11px] leading-relaxed text-slate-400">
+                                                {item.description}
+                                            </p>
+                                        </div>
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    )}
                 </div>
             </div>
 

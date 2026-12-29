@@ -27,9 +27,10 @@ export default async function EditCustomerPage({
         notFound();
     }
     return (
-        <div className="bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/60 shadow-sm flex flex-col min-h-[420px] space-y-6 w-full">
-            {/* TOP NAVIGATION & HEADER BAR */}
-            <div className="flex flex-col pb-2 space-y-3 border-b border-slate-100">
+        /* CONTEXT PARENT PREMIUM: Menggunakan rounded-[2rem] & background putih bersih */
+        <div className="bg-card p-8 md:p-12 rounded-[2rem] border border-border shadow-sm flex flex-col min-h-105 space-y-6 w-full">
+            {/* TOP HEADER BAR: Judul & Deskripsi Halaman */}
+            <div className="flex flex-col sm:justify-between gap-4 border-b border-border pb-5">
                 <Link
                     href={`/stores/${storeSlug}/customers`}
                     className="inline-flex items-center text-xs font-medium text-slate-500 hover:text-slate-900 gap-1 w-fit transition-colors"
@@ -38,10 +39,10 @@ export default async function EditCustomerPage({
                 </Link>
 
                 <div>
-                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
                         Kelola Pelanggan
                     </h1>
-                    <p className="text-sm text-slate-500 mt-1">
+                    <p className="text-sm text-muted-foreground mt-1">
                         Tambahkan atau perbarui data pelanggan.
                     </p>
                 </div>

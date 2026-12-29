@@ -226,15 +226,19 @@ export function CustomerForm({ storeSlug, initialData }: CustomerFormProps) {
 
             {/* Tombol Aksi */}
             <div className="flex justify-end gap-2 pt-2">
-                <Button
+                {/* <Button
                     type="button"
                     variant="outline"
                     disabled={isSubmitting}
                     onClick={() => router.back()}
                 >
                     Batal
-                </Button>
-                <Button type="submit" disabled={isSubmitting}>
+                </Button> */}
+                <Button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full bg-teal-600 hover:bg-teal-700 text-white h-11 rounded-xl font-medium transition shadow-sm"
+                >
                     {isSubmitting && (
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     )}

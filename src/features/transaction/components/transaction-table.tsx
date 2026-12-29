@@ -190,8 +190,8 @@ export function TransactionTable({
                                 </TableCell>
 
                                 {/* Nominal */}
-                                <TableCell className="font-semibold text-right text-sm text-slate-900 dark:text-slate-50">
-                                    <span className="text-lg font-bold text-slate-500">
+                                <TableCell className="text-right">
+                                    <span className="text-lg font-bold text-slate-800 dark:text-slate-100">
                                         {formatCurrency(
                                             tx.totalAmount,
                                             currencyCode,

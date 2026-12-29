@@ -29,8 +29,10 @@ export default async function CreateProductPage({
     const initialData = editProductSchema.parse(data);
 
     return (
-        <div className="bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/60 shadow-sm flex flex-col min-h-105 space-y-6 w-full">
-            <div className="border-b border-slate-100 p-2">
+        /* CONTEXT PARENT PREMIUM: Menggunakan rounded-[2rem] & background putih bersih */
+        <div className="bg-card p-8 md:p-12 rounded-[2rem] border border-border shadow-sm flex flex-col min-h-105 space-y-6 w-full">
+            {/* TOP HEADER BAR: Judul & Deskripsi Halaman */}
+            <div className="flex flex-col sm:justify-between gap-4 border-b border-border pb-5">
                 <Link
                     href={`/stores/${storeSlug}/products`}
                     className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900 mb-3 w-fit"
@@ -39,10 +41,10 @@ export default async function CreateProductPage({
                     Produk
                 </Link>
                 <div>
-                    <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
                         Perbarui Produk
                     </h1>
-                    <p className="text-sm text-slate-500 mt-1">
+                    <p className="text-sm text-muted-foreground mt-1">
                         Perbarui informasi produk di toko anda.
                     </p>
                 </div>

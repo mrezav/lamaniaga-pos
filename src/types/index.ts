@@ -1,7 +1,7 @@
 export const PERMISSIONS = {
     category: {
         create: ["owner", "manager", "cashier"],
-        edit: ["owner", "manager", "cashier"],
+        edit: ["owner", "manager"],
         delete: ["owner"],
         view: ["owner", "manager", "cashier"],
     },
@@ -43,7 +43,7 @@ export const PERMISSIONS = {
     },
     setting: {
         create: ["owner", "manager", "cashier"],
-        edit: ["owner", "manager", "cashier"],
+        edit: ["owner", "manager"],
         delete: ["owner", "manager"],
         view: ["owner", "manager", "cashier"],
     },

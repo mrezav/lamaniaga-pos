@@ -109,8 +109,9 @@ export default function TransactionList({
                                         setPage(1);
                                     }}
                                     placeholder="Cari invoice..."
-                                    className="h-9 px-2 text-sm pl-10 rounded-xl border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30 w-full"
+                                    className="h-9 px-2 pl-10 text-sm rounded-xl w-full border-border bg-card text-foreground placeholder:text-muted-foreground focus-visible:ring-ring dark:bg-card dark:border-border"
                                 />
+
                                 {search && (
                                     <button
                                         type="button"
@@ -131,7 +132,7 @@ export default function TransactionList({
                                         <Button
                                             variant="outline"
                                             size="icon"
-                                            className="h-9 w-12 rounded-xl border-slate-200 bg-slate-50/30 text-slate-600 active:scale-95 transition-transform"
+                                            className="h-9 w-12 text-xs rounded-lg border-border bg-card text-foreground focus-visible:ring-ring dark:bg-card dark:border-border dark:hover:bg-muted"
                                         >
                                             <SlidersHorizontal className="h-4 w-4" />
                                         </Button>
@@ -140,7 +141,7 @@ export default function TransactionList({
                                         side="bottom"
                                         className="rounded-t-2xl p-6 min-h-[40vh]"
                                     >
-                                        <SheetHeader className="text-left mb-5">
+                                        <SheetHeader className="text-left">
                                             <SheetTitle className="text-base font-semibold tracking-tight">
                                                 Filter & Sortir
                                             </SheetTitle>
@@ -246,7 +247,7 @@ export default function TransactionList({
                                         setPage(1); // Selalu reset ke halaman 1 setiap kali filter berubah
                                     }}
                                 >
-                                    <SelectTrigger className="w-full h-11 rounded-xl border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30 font-medium text-slate-700">
+                                    <SelectTrigger className="w-full h-11 rounded-xl border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30">
                                         <div className="flex items-center gap-2">
                                             <CalendarDays className="h-4 w-4 text-slate-400 shrink-0" />
                                             <SelectValue placeholder="Periode" />
@@ -280,7 +281,7 @@ export default function TransactionList({
                                         setPage(1);
                                     }}
                                 >
-                                    <SelectTrigger className="w-full  h-11 rounded-xl border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30">
+                                    <SelectTrigger className="w-full h-11 rounded-xl border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30">
                                         <div className="flex items-center gap-2">
                                             <ArrowDownWideNarrowIcon className="h-4 w-4 text-slate-400 shrink-0" />
                                             <SelectValue placeholder="Urutan" />
@@ -330,11 +331,19 @@ export default function TransactionList({
                         </div>
 
                         {/* Switcher Buttons */}
-                        <TabsList className="grid grid-cols-2 w-[80px]">
-                            <TabsTrigger value="grid" className="px-2 py-1.5">
+                        <TabsList className="inline-grid h-9 w-20 shrink-0 grid-cols-2 items-center rounded-lg border border-border/50 bg-muted p-1">
+                            <TabsTrigger
+                                value="grid"
+                                className="flex h-full w-full items-center justify-center rounded-md px-0 text-muted-foreground transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                                aria-label="Tampilan Grid"
+                            >
                                 <LayoutGrid className="h-4 w-4" />
                             </TabsTrigger>
-                            <TabsTrigger value="list" className="px-2 py-1.5">
+                            <TabsTrigger
+                                value="list"
+                                className="flex h-full w-full items-center justify-center rounded-md px-0 text-muted-foreground transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                                aria-label="Tampilan List"
+                            >
                                 <List className="h-4 w-4" />
                             </TabsTrigger>
                         </TabsList>

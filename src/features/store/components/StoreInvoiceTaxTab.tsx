@@ -172,31 +172,34 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid gap-6 lg:grid-cols-3">
                 {/* Kolom Kiri (2/3): Form Pajak & Format Invoice */}
-                <div className="space-y-6 lg:col-span-2">
-                    <Card>
+                <div className="min-w-0 space-y-6 lg:col-span-2">
+                    <Card className="w-full min-w-0 overflow-hidden">
                         <CardHeader>
-                            <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2">
-                                    <Percent className="h-5 w-5 text-primary" />
-                                    <CardTitle className="text-lg">
-                                        Pajak, Biaya Layanan & Pembulatan
+                            <div className="flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap sm:items-center">
+                                <div className="flex min-w-0 items-center gap-2">
+                                    <Percent className="h-5 w-5 shrink-0 text-primary" />
+                                    <CardTitle className="text-base sm:text-lg leading-snug">
+                                        Pajak, Biaya Tambahan & Pembulatan
                                     </CardTitle>
                                 </div>
                                 {isDirty && (
-                                    <Badge variant="secondary">
+                                    <Badge
+                                        variant="secondary"
+                                        className="shrink-0"
+                                    >
                                         Perubahan belum disimpan
                                     </Badge>
                                 )}
                             </div>
                             <CardDescription>
-                                Atur tarif pajak transaksi, biaya layanan
-                                tambahan, dan pembulatan total bayar.
+                                Atur tarif pajak, biaya layanan dan pembulatan
+                                total bayar.
                             </CardDescription>
                         </CardHeader>
 
                         <CardContent className="space-y-5">
-                            <div className="flex items-center justify-between rounded-xl border p-4">
-                                <div>
+                            <div className="flex items-center justify-between gap-4 rounded-xl border p-4">
+                                <div className="min-w-0">
                                     <Label
                                         htmlFor="taxEnabled"
                                         className="text-sm font-medium"
@@ -210,6 +213,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                 </div>
                                 <Switch
                                     id="taxEnabled"
+                                    className="shrink-0"
                                     checked={w.taxEnabled}
                                     onCheckedChange={(v) =>
                                         setValue("taxEnabled", v, {
@@ -219,11 +223,12 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                 />
                             </div>
 
-                            <div className="grid gap-4 sm:grid-cols-3">
-                                <div className="space-y-2">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                <div className="min-w-0 space-y-2">
                                     <Label htmlFor="taxName">Label Pajak</Label>
                                     <Input
                                         id="taxName"
+                                        className="w-full"
                                         disabled={!w.taxEnabled}
                                         {...register("taxName")}
                                     />
@@ -234,7 +239,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                     )}
                                 </div>
 
-                                <div className="space-y-2">
+                                <div className="min-w-0 space-y-2">
                                     <Label htmlFor="taxRate">
                                         Tarif Pajak (%)
                                     </Label>
@@ -242,6 +247,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                         id="taxRate"
                                         type="number"
                                         step="0.1"
+                                        className="w-full"
                                         disabled={!w.taxEnabled}
                                         {...register("taxRate", {
                                             valueAsNumber: true,
@@ -254,7 +260,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                     )}
                                 </div>
 
-                                <div className="space-y-2">
+                                <div className="min-w-0 space-y-2">
                                     <Label htmlFor="roundingMode">
                                         Pembulatan Total
                                     </Label>
@@ -292,35 +298,9 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                 </div>
                             </div>
 
-                            {/* <div className="flex items-center justify-between rounded-xl border bg-muted/30 p-4">
-                                <div>
-                                    <Label
-                                        htmlFor="taxInclusive"
-                                        className="text-sm font-medium"
-                                    >
-                                        Harga Sudah Termasuk Pajak (Tax
-                                        Inclusive)
-                                    </Label>
-                                    <p className="text-xs text-muted-foreground">
-                                        Jika aktif, pajak dihitung dari harga
-                                        katalog yang sudah ada.
-                                    </p>
-                                </div>
-                                <Switch
-                                    id="taxInclusive"
-                                    disabled={!w.taxEnabled}
-                                    checked={w.taxInclusive}
-                                    onCheckedChange={(v) =>
-                                        setValue("taxInclusive", v, {
-                                            shouldDirty: true,
-                                        })
-                                    }
-                                />
-                            </div> */}
-
-                            <div className="grid gap-4 border-t pt-4 sm:grid-cols-2">
-                                <div className="flex items-center justify-between rounded-xl border p-4">
-                                    <div>
+                            <div className="grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-2">
+                                <div className="flex items-center justify-between gap-4 rounded-xl border p-4">
+                                    <div className="min-w-0">
                                         <Label
                                             htmlFor="serviceChargeEnabled"
                                             className="text-sm font-medium"
@@ -333,18 +313,21 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                     </div>
                                     <Switch
                                         id="serviceChargeEnabled"
+                                        className="shrink-0"
                                         checked={w.serviceChargeEnabled}
                                         onCheckedChange={(v) =>
                                             setValue(
                                                 "serviceChargeEnabled",
                                                 v,
-                                                { shouldDirty: true },
+                                                {
+                                                    shouldDirty: true,
+                                                },
                                             )
                                         }
                                     />
                                 </div>
 
-                                <div className="space-y-2">
+                                <div className="min-w-0 space-y-2">
                                     <Label htmlFor="serviceChargeRate">
                                         Tarif Service Charge (%)
                                     </Label>
@@ -352,6 +335,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                         id="serviceChargeRate"
                                         type="number"
                                         step="0.01"
+                                        className="w-full"
                                         disabled={!w.serviceChargeEnabled}
                                         {...register("serviceChargeRate", {
                                             valueAsNumber: true,
@@ -367,11 +351,11 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                         </CardContent>
                     </Card>
 
-                    <Card>
+                    <Card className="w-full min-w-0 overflow-hidden">
                         <CardHeader>
-                            <div className="flex items-center gap-2">
-                                <FileText className="h-5 w-5 text-primary" />
-                                <CardTitle className="text-lg">
+                            <div className="flex min-w-0 items-center gap-2">
+                                <FileText className="h-5 w-5 shrink-0 text-primary" />
+                                <CardTitle className="text-base sm:text-lg leading-snug">
                                     Format Nomor Invoice & Struk
                                 </CardTitle>
                             </div>
@@ -382,13 +366,14 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                         </CardHeader>
 
                         <CardContent className="space-y-4">
-                            <div className="grid gap-4 sm:grid-cols-3">
-                                <div className="space-y-2">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                <div className="min-w-0 space-y-2">
                                     <Label htmlFor="invoicePrefix">
                                         Prefix Invoice
                                     </Label>
                                     <Input
                                         id="invoicePrefix"
+                                        className="w-full"
                                         {...register("invoicePrefix")}
                                     />
                                     {errors.invoicePrefix && (
@@ -398,7 +383,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                     )}
                                 </div>
 
-                                <div className="space-y-2">
+                                <div className="min-w-0 space-y-2">
                                     <Label htmlFor="invoiceResetPeriod">
                                         Periode Reset Urutan
                                     </Label>
@@ -435,7 +420,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                     </Select>
                                 </div>
 
-                                <div className="space-y-2">
+                                <div className="min-w-0 space-y-2">
                                     <Label htmlFor="invoicePaddingDigits">
                                         Jumlah Digit Urut
                                     </Label>
@@ -444,6 +429,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                         type="number"
                                         min={3}
                                         max={8}
+                                        className="w-full"
                                         {...register("invoicePaddingDigits", {
                                             valueAsNumber: true,
                                         })}
@@ -459,14 +445,15 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                 </div>
                             </div>
 
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="space-y-2">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div className="min-w-0 space-y-2">
                                     <Label htmlFor="receiptHeader">
                                         Header Struk
                                     </Label>
                                     <Textarea
                                         id="receiptHeader"
                                         rows={2}
+                                        className="w-full"
                                         placeholder="Contoh: NPWP 01.234.567.8-405.000"
                                         {...register("receiptHeader")}
                                     />
@@ -477,13 +464,14 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                     )}
                                 </div>
 
-                                <div className="space-y-2">
+                                <div className="min-w-0 space-y-2">
                                     <Label htmlFor="receiptFooter">
                                         Footer Struk
                                     </Label>
                                     <Textarea
                                         id="receiptFooter"
                                         rows={2}
+                                        className="w-full"
                                         placeholder="Contoh: Terima kasih telah berbelanja!"
                                         {...register("receiptFooter")}
                                     />
@@ -495,10 +483,10 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                 </div>
                             </div>
 
-                            <div className="flex items-center justify-between rounded-xl border bg-muted/30 p-4">
-                                <div className="flex items-center gap-2.5">
-                                    <Printer className="h-4 w-4 text-muted-foreground" />
-                                    <div>
+                            <div className="flex items-center justify-between gap-4 rounded-xl border bg-muted/30 p-4">
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                    <Printer className="h-4 w-4 shrink-0 text-muted-foreground" />
+                                    <div className="min-w-0">
                                         <Label
                                             htmlFor="autoPrintReceipt"
                                             className="text-sm font-medium"
@@ -513,6 +501,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                 </div>
                                 <Switch
                                     id="autoPrintReceipt"
+                                    className="shrink-0"
                                     checked={w.autoPrintReceipt}
                                     onCheckedChange={(v) =>
                                         setValue("autoPrintReceipt", v, {
@@ -523,10 +512,11 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                             </div>
                         </CardContent>
 
-                        <CardFooter className="flex justify-end gap-2 border-t pt-6">
+                        <CardFooter className="flex flex-col-reverse gap-2 border-t pt-6 sm:flex-row sm:justify-end">
                             <Button
                                 type="button"
                                 variant="outline"
+                                className="w-full sm:w-auto"
                                 disabled={!isDirty || isSaving}
                                 onClick={() => reset()}
                             >
@@ -535,6 +525,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                             </Button>
                             <Button
                                 type="submit"
+                                className="w-full sm:w-auto"
                                 disabled={!isDirty || isSaving}
                             >
                                 <Save className="mr-2 h-4 w-4" />

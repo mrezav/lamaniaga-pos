@@ -123,16 +123,17 @@ export function ProductList({ storeSlug, settings }: ProductTableProps) {
                         {/* KIRI: Search Bar + Desktop Filters */}
                         <div className="flex items-center gap-2 flex-1 min-w-0">
                             {/* 🔍 SEARCH BAR */}
-                            <div className="relative flex-1 min-w-0 sm:max-w-xs lg:max-w-sm">
+                            <div className="relative flex-1 min-w-0 sm:max-w-64 lg:max-w-64">
                                 <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                                 <Input
+                                    ref={inputRef}
                                     value={search}
                                     onChange={(e) => {
                                         setSearch(e.target.value);
                                         setPage(1);
                                     }}
                                     placeholder="Cari nama atau merk produk..."
-                                    className="h-9 pl-9 pr-9 text-sm rounded-lg border-slate-200 bg-slate-50/40 focus-visible:ring-slate-400 w-full"
+                                    className="h-8 pl-8 pr-8 text-sm rounded-xl w-full border-border bg-card text-foreground placeholder:text-muted-foreground focus-visible:ring-ring dark:bg-card dark:border-border"
                                 />
                                 {search && (
                                     <button
@@ -156,12 +157,13 @@ export function ProductList({ storeSlug, settings }: ProductTableProps) {
                                         setPage(1);
                                     }}
                                 >
-                                    <SelectTrigger className="h-9 w-36 text-xs rounded-lg border-slate-200 bg-slate-50/40 focus-visible:ring-slate-400">
+                                    <SelectTrigger className="h-9 w-40 text-xs rounded-lg border-border bg-card text-foreground focus-visible:ring-ring dark:bg-card dark:border-border dark:hover:bg-muted">
                                         <div className="flex items-center gap-2 truncate">
-                                            <ArrowDownWideNarrowIcon className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                                            <ArrowDownWideNarrowIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                                             <SelectValue placeholder="Urutkan" />
                                         </div>
                                     </SelectTrigger>
+
                                     <SelectContent className="rounded-lg">
                                         <SelectItem
                                             value="createdAt-desc"
@@ -197,7 +199,7 @@ export function ProductList({ storeSlug, settings }: ProductTableProps) {
                                         setPage(1);
                                     }}
                                 >
-                                    <SelectTrigger className="h-9 w-40 text-xs rounded-lg border-slate-200 bg-slate-50/40 focus-visible:ring-slate-400">
+                                    <SelectTrigger className="h-9 w-40 text-xs rounded-lg border-border bg-card text-foreground focus-visible:ring-ring dark:bg-card dark:border-border dark:hover:bg-muted">
                                         <div className="flex items-center gap-2 truncate">
                                             <Palette className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                                             <SelectValue placeholder="Kategori" />
@@ -226,9 +228,8 @@ export function ProductList({ storeSlug, settings }: ProductTableProps) {
                                     <Sheet>
                                         <SheetTrigger asChild>
                                             <Button
-                                                variant="outline"
                                                 size="sm"
-                                                className="h-9 px-3 rounded-lg border-slate-200 bg-slate-50/40 text-slate-600 gap-1.5"
+                                                className="h-9 px-3 rounded-lg gap-1.5 border-border bg-card text-foreground hover:bg-muted"
                                             >
                                                 <SlidersHorizontal className="h-3.5 w-3.5" />
                                                 <span className="text-xs font-medium">
@@ -333,17 +334,17 @@ export function ProductList({ storeSlug, settings }: ProductTableProps) {
                                 </div>
 
                                 {/* Switcher Buttons */}
-                                <TabsList className="h-9 p-1 rounded-lg bg-slate-100/80 grid grid-cols-2 w-20 shrink-0">
+                                <TabsList className="inline-grid h-9 w-20 shrink-0 grid-cols-2 items-center rounded-lg border border-border/50 bg-muted p-1">
                                     <TabsTrigger
                                         value="grid"
-                                        className="h-7 px-0 rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                                        className="flex h-full w-full items-center justify-center rounded-md px-0 text-muted-foreground transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
                                         aria-label="Tampilan Grid"
                                     >
                                         <LayoutGrid className="h-4 w-4" />
                                     </TabsTrigger>
                                     <TabsTrigger
                                         value="list"
-                                        className="h-7 px-0 rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                                        className="flex h-full w-full items-center justify-center rounded-md px-0 text-muted-foreground transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
                                         aria-label="Tampilan List"
                                     >
                                         <List className="h-4 w-4" />
