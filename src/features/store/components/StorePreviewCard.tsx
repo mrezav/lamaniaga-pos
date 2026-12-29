@@ -56,7 +56,10 @@ export function StorePreviewCard({
 
     return (
         <Card
-            className={cn("overflow-hidden border-border bg-card", className)}
+            className={cn(
+                "overflow-hidden border-border bg-card py-0 gap-0",
+                className,
+            )}
         >
             {/* Banner */}
             <div className="relative h-28 w-full bg-muted">
@@ -110,7 +113,7 @@ export function StorePreviewCard({
                 </div>
 
                 {/* Metadata & Join Code */}
-                <div className="mt-4 space-y-2 border-t border-border pt-3 text-xs text-muted-foreground">
+                <div className="mt-2 mb-2 space-y-2 border-t border-border pt-3 text-xs text-muted-foreground">
                     {metaLabel ? (
                         <div className="flex items-center gap-2">
                             <Globe className="h-3.5 w-3.5 shrink-0" />
