@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -15,8 +15,9 @@ import { toast } from "sonner";
 import { useCategoryList } from "@/features/category/hooks/use-categories";
 import { useProductMutations } from "../hooks/use-product-mutations";
 import ProductVariantsForm from "./ProductVariantForm";
-import { Loader2 } from "lucide-react";
+import { Camera, Loader2, Upload, X } from "lucide-react";
 import { VoiceMicButton } from "@/components/shared/VoiceMicButton";
+import imageCompression from "browser-image-compression";
 
 interface CreateProductFormProps {
     storeSlug: string;
@@ -86,18 +87,44 @@ export function CreateProductForm({ storeSlug }: CreateProductFormProps) {
     const { data: categoryListData, error: errorCategory } =
         useCategoryList(storeSlug);
 
+    const [isCompressing, setIsCompressing] = useState(false);
+
     async function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
         const file = e.target.files?.[0];
+        console.log("file dipilih:", file);
         if (!file) return;
 
-        if (file.size > 5 * 1024 * 1024) {
-            toast.error("Ukuran file terlalu besar. Maksimal 5MB.");
-            return;
-        }
+        try {
+            setIsCompressing(true);
 
-        const preview = URL.createObjectURL(file);
-        setImagePreview(preview);
-        setValue("imageFile", file);
+            const compressedBlob = await imageCompression(file, {
+                maxSizeMB: 0.3,
+                maxWidthOrHeight: 1024,
+                useWebWorker: true,
+                fileType: "image/webp",
+            });
+
+            const newName = file.name.replace(/\.[^/.]+$/, ".webp");
+            const compressedFile = new File([compressedBlob], newName, {
+                type: "image/webp",
+                lastModified: Date.now(),
+            });
+
+            if (imagePreview) URL.revokeObjectURL(imagePreview);
+            const preview = URL.createObjectURL(compressedFile);
+
+            console.log("preview URL:", preview, "size:", compressedFile.size);
+            setImagePreview(preview);
+            setValue("imageFile", compressedFile, {
+                shouldValidate: true,
+                shouldDirty: true,
+            });
+        } catch (error) {
+            console.error("Error kompresi:", error);
+            toast.error("Gagal memproses gambar.");
+        } finally {
+            setIsCompressing(false);
+        }
     }
 
     async function onSubmit(values: ProductInput) {
@@ -145,6 +172,17 @@ export function CreateProductForm({ storeSlug }: CreateProductFormProps) {
                     : "Terjadi kesalahan saat menyimpan produk.",
             );
         }
+    }
+
+    const galleryInputRef = useRef<HTMLInputElement>(null);
+    const cameraInputRef = useRef<HTMLInputElement>(null);
+
+    function handleRemoveImage() {
+        if (imagePreview) URL.revokeObjectURL(imagePreview);
+        setImagePreview("");
+        setValue("imageFile", null);
+        if (galleryInputRef.current) galleryInputRef.current.value = "";
+        if (cameraInputRef.current) cameraInputRef.current.value = "";
     }
 
     return (
@@ -234,7 +272,7 @@ export function CreateProductForm({ storeSlug }: CreateProductFormProps) {
 
                 <div className="space-y-2">
                     <label className="text-sm font-semibold text-foreground flex items-center h-5">
-                        Deskripsi
+                        Deskripsi Produk
                     </label>
                     <div className="relative">
                         <Textarea
@@ -260,26 +298,73 @@ export function CreateProductForm({ storeSlug }: CreateProductFormProps) {
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">
-                        Gambar Produk (Maksimal 5MB)
+                    <label className="text-sm mb-2 font-semibold text-foreground">
+                        Gambar Produk (Maksimal 2MB)
                     </label>
+
+                    {/* Input File Galeri (hidden) */}
+                    <input
+                        ref={galleryInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        onChange={handleImageChange}
+                        className="hidden"
+                    />
+
+                    {/* Input Kamera Belakang (hidden) */}
+                    <input
+                        ref={cameraInputRef}
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        onChange={handleImageChange}
+                        className="hidden"
+                    />
+
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                        <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp,image/gif"
-                            onChange={handleImageChange}
-                            className="rounded-lg border border-border px-3 py-2 text-sm bg-muted/50 text-foreground cursor-pointer file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 dark:file:bg-teal-950/60 dark:file:text-teal-300 dark:hover:file:bg-teal-900/60 transition w-full sm:w-auto"
-                        />
+                        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+                            {/* Hanya 1 tombol Ambil Foto & disembunyikan di desktop (md:hidden) */}
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => cameraInputRef.current?.click()}
+                                className="flex-1 sm:flex-none md:hidden gap-2 rounded-xl border-teal-200 dark:border-teal-800/60 hover:bg-teal-50 dark:hover:bg-teal-950/50"
+                            >
+                                <Camera className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                                Ambil Foto
+                            </Button>
+
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => galleryInputRef.current?.click()}
+                                className="flex-1 sm:flex-none gap-2 rounded-xl"
+                            >
+                                <Upload className="h-4 w-4" />
+                                Pilih File
+                            </Button>
+                        </div>
+
                         {imagePreview && (
-                            <div className="relative w-24 h-24 rounded-xl border-2 border-dashed border-teal-200 dark:border-teal-800 overflow-hidden bg-muted/50 flex-shrink-0">
+                            <div className="relative w-24 h-24 rounded-xl border-2 border-dashed border-teal-200 dark:border-teal-800 overflow-hidden bg-muted/50 shrink-0">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                     src={imagePreview}
                                     alt="Preview"
                                     className="w-full h-full object-cover"
                                 />
+                                <button
+                                    type="button"
+                                    onClick={handleRemoveImage}
+                                    aria-label="Hapus gambar"
+                                    className="absolute right-1 top-1 rounded-full bg-background/85 p-1 text-foreground shadow-sm hover:bg-background transition"
+                                >
+                                    <X className="h-3.5 w-3.5" />
+                                </button>
                             </div>
                         )}
                     </div>
+
                     {errors.imageFile && (
                         <p className="text-xs text-red-500 dark:text-red-400">
                             {errors.imageFile?.message as string}
@@ -493,10 +578,12 @@ export function CreateProductForm({ storeSlug }: CreateProductFormProps) {
             {/* ACTIONS BUTTON */}
             <Button
                 type="submit"
-                disabled={isCreating}
+                disabled={isCreating || isCompressing}
                 className="w-full bg-teal-600 hover:bg-teal-700 text-white h-11 rounded-xl font-medium transition shadow-sm"
             >
-                {isCreating ? (
+                {isCompressing ? (
+                    "Memproses gambar..."
+                ) : isCreating ? (
                     <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         Menyimpan ke sistem...
