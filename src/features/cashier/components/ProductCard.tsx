@@ -10,14 +10,15 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ProductCardItem, ProductVariantItem } from "@/features/product/types";
-import { formatIDR } from "@/utils";
+import { formatCurrency, formatIDR } from "@/utils";
 import { Card } from "@/components/ui/card";
 
 interface ProductCardProps {
     product: ProductCardItem;
+    currencyCode: string;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, currencyCode }: ProductCardProps) {
     const addToCart = useCartStore((state) => state.addToCart);
 
     // Ambil varian termurah untuk ditampilkan sebagai harga "Mulai dari"
@@ -51,7 +52,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 {/* Tambahkan relative & overflow-hidden di sini */}
                 <div className="relative aspect-square w-full rounded-lg bg-muted mb-2 flex flex-col items-center justify-center text-muted-foreground p-0.5 text-center overflow-hidden">
                     {product.imageUrl && (
-                        <span className="absolute top-1.5 left-1 z-10 max-w-[50%] truncate px-1.5 py-0.5 rounded-md text-[10px] font-semibold shadow-sm backdrop-blur-sm border bg-background/90 text-slate-600 dark:text-slate-500 border-border/50">
+                        <span className="absolute top-1.5 left-1 z-10 max-w-[50%] truncate px-1.5 py-0.5 rounded-md text-[10px] font-semibold shadow-sm backdrop-blur-sm border bg-background/90 text-slate-600 dark:text-slate-100 border-border/50">
                             {product.merk}
                         </span>
                     )}
@@ -64,8 +65,13 @@ export function ProductCard({ product }: ProductCardProps) {
                                     : "bg-background/90 text-amber-600 dark:text-amber-400 border-amber-500/30"
                             }`}
                         >
-                            Stok: {product.variants[0].stock}{" "}
+                            {product.variants[0].stock}{" "}
                             {product.variants[0].unit}
+                        </span>
+                    )}
+                    {hasMultipleVariants && (
+                        <span className="absolute top-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded-md text-[10px] font-semibold shadow-sm backdrop-blur-sm border bg-background/90 text-emerald-400">
+                            {product.variants.length} Varian
                         </span>
                     )}
 
@@ -101,7 +107,7 @@ export function ProductCard({ product }: ProductCardProps) {
                         {hasMultipleVariants ? "Mulai dari" : "Harga"}
                     </span>
                     <span className="text-base font-semibold text-foreground tabular-nums">
-                        {formatIDR(minPrice)}
+                        {formatCurrency(minPrice, currencyCode)}
                     </span>
                 </div>
 
@@ -112,10 +118,9 @@ export function ProductCard({ product }: ProductCardProps) {
                             <Button
                                 size="sm"
                                 variant="outline"
-                                className="h-8 gap-1 rounded-lg border-primary/20 bg-primary/5 text-primary hover:bg-primary hover:text-white"
+                                className="h-8 gap-1 rounded-lg text-xs border-primary/20 bg-primary/5 text-primary hover:bg-primary hover:text-white"
                             >
-                                <span>Opsi</span>
-                                <ChevronDown className="h-3 w-3" />
+                                <ChevronDown className="h-4 w-4" />
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
@@ -133,18 +138,14 @@ export function ProductCard({ product }: ProductCardProps) {
                                 >
                                     <div className="flex flex-col">
                                         <span className="font-semibold">
-                                            {variant.attributes?.size && (
-                                                <span>
-                                                    {variant.attributes.size}
-                                                </span>
-                                            )}
-                                            {variant.attributes?.color && (
-                                                <span>
-                                                    {" - "}
-                                                    {variant.attributes.color}
-                                                </span>
-                                            )}
+                                            {[
+                                                variant.attributes?.size,
+                                                variant.attributes?.color,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(" - ")}
                                         </span>
+
                                         <span className="text-[10px]">
                                             Stok:{" "}
                                             <strong
@@ -159,7 +160,10 @@ export function ProductCard({ product }: ProductCardProps) {
                                         </span>
                                     </div>
                                     <span className="font-bold text-primary">
-                                        {formatIDR(Number(variant.price))}
+                                        {formatCurrency(
+                                            Number(variant.price),
+                                            currencyCode,
+                                        )}
                                     </span>
                                 </DropdownMenuItem>
                             ))}

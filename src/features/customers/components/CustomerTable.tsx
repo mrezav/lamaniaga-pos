@@ -101,7 +101,7 @@ export function CustomerTable({ storeSlug }: { storeSlug: string }) {
                             setSearch(e.target.value);
                             setPage(1);
                         }}
-                        className="pl-8 pr-8 h-8 text-xs rounded-lg border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30 w-full"
+                        className="pl-8 pr-8 h-8 text-sm rounded-xl w-full border-border bg-card text-foreground placeholder:text-muted-foreground focus-visible:ring-ring dark:bg-card dark:border-border"
                     />
                     {search && (
                         <button
@@ -138,7 +138,7 @@ export function CustomerTable({ storeSlug }: { storeSlug: string }) {
                             setPage(1);
                         }}
                     >
-                        <SelectTrigger className="w-full sm:w-44 h-11 rounded-xl border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30">
+                        <SelectTrigger className="w-full sm:w-44 h-11 text-xs rounded-lg border-border bg-card text-foreground focus-visible:ring-ring dark:bg-card dark:border-border dark:hover:bg-muted">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl">

@@ -16,7 +16,7 @@ import {
     SheetTitle,
     SheetTrigger,
 } from "@/components/ui/sheet";
-import { ArrowUp, Loader2, Search, ShoppingCart } from "lucide-react";
+import { ArrowUp, Loader2, Search, ShoppingCart, X } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCategoryList } from "@/features/category/hooks/use-categories";
 import { useProfile } from "@/features/user/hooks/use-profile";
@@ -33,6 +33,7 @@ import { CartSummarySection } from "./CartSummarySection";
 import { DEFAULT_CURRENCY } from "@/types";
 import { CustomerSelector } from "@/features/customers/components/CustomerSelector";
 import { normalizeRate } from "@/utils/calculation";
+import { VoiceMicButton } from "@/components/shared/VoiceMicButton";
 
 interface Props {
     storeSlug: string;
@@ -47,6 +48,12 @@ export default function CashierClientView({ storeSlug }: Props) {
         "asc" | "desc",
     ];
     const [categoryId, setCategoryId] = useState("all");
+
+    const inputRef = useRef<HTMLInputElement>(null);
+    const handleClearSearch = () => {
+        setSearch("");
+        inputRef.current?.focus();
+    };
 
     // Implementasi diskon, tax dan service charge yang telah diatur sesuai kebijakan toko
     const { data: settingsData } = useStoreSettings(storeSlug);
@@ -194,13 +201,36 @@ export default function CashierClientView({ storeSlug }: Props) {
                 <div className="relative col-span-12 lg:col-span-7 flex flex-col bg-card rounded-xl border shadow-sm p-4 overflow-hidden h-full">
                     {/* SEARCH BAR */}
                     <div className="relative mb-3 shrink-0">
-                        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
+                            ref={inputRef}
+                            value={search}
                             type="text"
                             placeholder="Cari nama produk..."
-                            className="pl-9 py-5 bg-muted/50"
+                            className="pl-9 pr-20 py-5 bg-muted/50"
                             onChange={(e) => setSearch(e.target.value)}
                         />
+                        <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                            {search && (
+                                <button
+                                    type="button"
+                                    onClick={handleClearSearch}
+                                    title="Hapus pencarian"
+                                    aria-label="Hapus pencarian"
+                                    className="rounded-sm p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                >
+                                    <X className="h-3.5 w-3.5" />
+                                </button>
+                            )}
+                            <VoiceMicButton
+                                fieldName="search"
+                                fieldType="text"
+                                setValue={(_field: string, value: unknown) =>
+                                    setSearch(String(value))
+                                }
+                                storeSlug={storeSlug}
+                            />
+                        </div>
                     </div>
 
                     {/* KATEGORI */}
@@ -240,6 +270,7 @@ export default function CashierClientView({ storeSlug }: Props) {
                                     <ProductCard
                                         key={product.id}
                                         product={product}
+                                        currencyCode={currencyCode}
                                     />
                                 ))}
                             </div>

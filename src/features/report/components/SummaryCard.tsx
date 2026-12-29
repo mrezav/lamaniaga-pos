@@ -37,7 +37,8 @@ const METRIC_CARD_CONFIGS: MetricCardConfig[] = [
         label: "Total Omzet",
         heroTileClass:
             "bg-emerald-600 text-white shadow-sm shadow-emerald-600/25 dark:bg-emerald-500 dark:text-slate-950",
-        activeBorderClass: "border-emerald-500 bg-emerald-500/[0.04]",
+        activeBorderClass:
+            "border-emerald-500 ring-2 ring-emerald-500/20 dark:border-emerald-400/70 dark:ring-emerald-400/20",
         tagClass:
             "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300",
         icon: Banknote,
@@ -47,7 +48,8 @@ const METRIC_CARD_CONFIGS: MetricCardConfig[] = [
         label: "Uang Masuk",
         heroTileClass:
             "bg-sky-600 text-white shadow-sm shadow-sky-600/25 dark:bg-sky-500 dark:text-slate-950",
-        activeBorderClass: "border-sky-500 bg-sky-500/[0.04]",
+        activeBorderClass:
+            "border-sky-500 ring-2 ring-sky-500/20 dark:border-sky-400/70 dark:ring-sky-400/20",
         tagClass:
             "bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300",
         icon: HandCoins,
@@ -57,7 +59,8 @@ const METRIC_CARD_CONFIGS: MetricCardConfig[] = [
         label: "Jumlah Transaksi",
         heroTileClass:
             "bg-amber-500 text-white shadow-sm shadow-amber-600/25 dark:bg-fuchsia-500 dark:text-slate-950",
-        activeBorderClass: "border-amber-500 bg-amber-500/[0.04]",
+        activeBorderClass:
+            "border-amber-500 ring-2 ring-amber-500/20 dark:border-amber-400/70 dark:ring-amber-400/20",
         tagClass:
             "bg-amber-500/15 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300",
         icon: ShoppingBag,
@@ -67,7 +70,8 @@ const METRIC_CARD_CONFIGS: MetricCardConfig[] = [
         label: "Produk Terjual",
         heroTileClass:
             "bg-fuchsia-600 text-white shadow-sm shadow-fuchsia-600/25 dark:bg-fuchsia-500 dark:text-slate-950",
-        activeBorderClass: "border-fuchsia-500 bg-fuchsia-500/[0.04]",
+        activeBorderClass:
+            "border-fuchsia-500 ring-2 ring-fuchsia-500/20 dark:border-fuchsia-400/70 dark:ring-fuchsia-400/20",
         tagClass:
             "bg-fuchsia-500/10 text-fuchsia-700 dark:bg-fuchsia-400/15 dark:text-fuchsia-300",
         icon: BoxIcon,
@@ -99,9 +103,7 @@ function mapSummaryToCards(
                 : "Memuat rincian uang masuk...",
         },
         transaction: {
-            value: data
-                ? `${formatCurrency(data.totalTransactionsCount, currencyCode)} Transaksi`
-                : "—",
+            value: data ? `${data.totalTransactionsCount} Transaksi` : "—",
             subValue: data
                 ? `${data.cashTransactionsCount} Tunai · ${data.installmentTransactionsCount} Cicilan`
                 : "Memuat jumlah transaksi...",
@@ -183,10 +185,10 @@ export function SummaryCard({
                                 setFocusedId(card.id);
                             }
                         }}
-                        className={`group cursor-pointer rounded-xl border transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        className={`group cursor-pointer rounded-xl border bg-card transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                             isFocused
-                                ? `${card.activeBorderClass} shadow-md`
-                                : "border-border/70 bg-card hover:border-border hover:shadow-sm"
+                                ? `${card.activeBorderClass} shadow-md dark:shadow-none`
+                                : "border-border/70 hover:border-border hover:shadow-sm dark:hover:shadow-none"
                         }`}
                     >
                         <CardContent className="flex h-full flex-col justify-between gap-4 px-4 py-2">

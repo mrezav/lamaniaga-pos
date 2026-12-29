@@ -62,21 +62,21 @@ export function CategoryForm({
     // =========================================================================
     if (serverError) {
         return (
-            <div className="w-full p-5 border border-red-200 bg-red-50/50 rounded-2xl space-y-4 shadow-xs">
-                <div className="flex items-center gap-2.5 text-red-800 font-semibold text-sm">
-                    <div className="p-1.5 bg-red-100 rounded-lg text-red-600">
+            <div className="w-full p-5 border border-red-200 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/30 rounded-2xl space-y-4 shadow-xs">
+                <div className="flex items-center gap-2.5 text-red-800 dark:text-red-300 font-semibold text-sm">
+                    <div className="p-1.5 bg-red-100 dark:bg-red-900/50 rounded-lg text-red-600 dark:text-red-400">
                         <AlertCircle className="h-4 w-4"></AlertCircle>
                     </div>
                     Akses Ditolak / Gagal Memuat Data
                 </div>
-                <p className="text-xs text-red-600 font-medium leading-relaxed bg-white border border-red-100 p-3 rounded-xl">
+                <p className="text-xs text-red-600 dark:text-red-300 font-medium leading-relaxed bg-card border border-red-100 dark:border-red-900/50 p-3 rounded-xl">
                     {serverError}
                 </p>
-                <div className="flex gap-2 pt-2 border-t border-red-100/60">
+                <div className="flex gap-2 pt-2 border-t border-red-100/60 dark:border-red-900/40">
                     <Button
                         type="button"
                         variant="outline"
-                        className="rounded-xl h-10 px-4 border-slate-200 text-slate-600 hover:bg-slate-50"
+                        className="rounded-xl h-10 px-4 border-border bg-card text-foreground hover:bg-muted dark:border-border dark:bg-muted/40 dark:text-foreground dark:hover:bg-muted transition-all"
                         onClick={() =>
                             router.push(`/stores/${storeSlug}/categories`)
                         }
@@ -140,17 +140,14 @@ export function CategoryForm({
     // KONDISI B: ALUR NORMAL (Jika Server Berhasil Mengambil Data)
     // =========================================================================
     return (
-        <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="space-y-6 mx-auto" // Hapus border internal dan buat w-full
-        >
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 mx-auto">
             {/* GRID LAYOUT UNTUK INPUT */}
-            <div className="grid grid-cols-1 gap-6 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+            <div className="grid grid-cols-1 gap-6 bg-card p-6 rounded-2xl border border-border shadow-sm">
                 {/* KIRI: INPUT NAMA */}
                 <div className="space-y-2">
                     <label
                         htmlFor="name"
-                        className="text-sm font-semibold text-slate-700"
+                        className="text-sm font-semibold text-foreground"
                     >
                         Nama Kategori
                     </label>
@@ -159,7 +156,7 @@ export function CategoryForm({
                             id="name"
                             placeholder="Contoh: Elektronik, Pakaian"
                             disabled={isCreating}
-                            className="focus-visible:ring-teal-500"
+                            className="bg-background border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-teal-500"
                             {...register("name")}
                         />
                         <div className="absolute right-2">
@@ -172,7 +169,7 @@ export function CategoryForm({
                         </div>
                     </div>
                     {errors.name && (
-                        <p className="text-xs font-medium text-red-500 mt-1">
+                        <p className="text-xs font-medium text-red-500 dark:text-red-400 mt-1">
                             {errors.name.message}
                         </p>
                     )}
@@ -182,23 +179,23 @@ export function CategoryForm({
                 <div className="flex flex-col space-y-2 md:col-span-2">
                     <label
                         htmlFor="description"
-                        className="text-sm font-semibold text-slate-700"
+                        className="text-sm font-semibold text-foreground"
                     >
                         Deskripsi{" "}
-                        <span className="text-xs font-normal text-slate-400">
+                        <span className="text-xs font-normal text-muted-foreground">
                             (Opsional)
                         </span>
                     </label>
                     <div className="relative flex items-center">
                         <textarea
                             id="description"
-                            placeholder="Masukkan penjelasan singkat mengenai kategori ini..."
+                            placeholder="Masukkan penjelasan mengenai kategori ini..."
                             disabled={isCreating}
                             rows={4}
-                            className="flex w-full rounded-xl border border-slate-200 bg-slate-50/30 px-3 py-2 text-sm ring-offset-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 disabled:cursor-not-allowed disabled:opacity-50 resize-none transition-all"
+                            className="flex w-full rounded-xl border border-border bg-background px-3 py-4 text-sm text-foreground ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 resize-none transition-all"
                             {...register("description")}
                         />
-                        <div className="absolute right-2 top-2">
+                        <div className="absolute right-1 top-2">
                             <VoiceMicButton
                                 fieldName="description"
                                 fieldType="text"
@@ -208,7 +205,7 @@ export function CategoryForm({
                         </div>
                     </div>
                     {errors.description && (
-                        <p className="text-xs font-medium text-red-500 mt-1">
+                        <p className="text-xs font-medium text-red-500 dark:text-red-400 mt-1">
                             {errors.description.message}
                         </p>
                     )}
@@ -216,12 +213,12 @@ export function CategoryForm({
             </div>
 
             {/* TOMBOL AKSI (FOOTER) */}
-            <div className="flex gap-3 justify-end border-t border-slate-100 pt-5 mt-6">
+            <div className="flex gap-3 justify-end border-t border-border pt-5 mt-6">
                 <Button
                     type="button"
                     variant="outline"
                     disabled={isCreating}
-                    className="rounded-xl h-11 px-6 border-slate-200 text-slate-600 hover:bg-slate-50"
+                    className="rounded-xl h-11 px-6 border-border bg-background text-foreground hover:bg-muted dark:border-border dark:bg-muted/40 dark:text-foreground dark:hover:bg-muted transition-all"
                     onClick={() =>
                         router.push(`/stores/${storeSlug}/categories`)
                     }
@@ -231,7 +228,7 @@ export function CategoryForm({
                 <Button
                     type="submit"
                     disabled={isSubmitting}
-                    className="rounded-xl h-11 px-6 bg-slate-900 hover:bg-slate-800 text-white font-medium transition-all shadow-sm"
+                    className="rounded-xl h-11 px-6 bg-teal-600 hover:bg-teal-700 dark:bg-teal-600 dark:hover:bg-teal-500 text-white font-medium transition-all shadow-sm"
                 >
                     {isSubmitting && (
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />

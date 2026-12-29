@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-    allowedDevOrigins: ["127.0.0.1"],
+    allowedDevOrigins: ["127.0.0.1", "192.168.1.6"],
     turbopack: {},
     images: {
         remotePatterns: [
@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     experimental: {
         serverActions: {
             bodySizeLimit: "12mb",
+            allowedOrigins: ["localhost:3000", "192.168.1.6:3000"],
         },
     },
     devIndicators: false,

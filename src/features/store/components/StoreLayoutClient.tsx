@@ -10,7 +10,6 @@ import {
     Boxes,
     LogOut,
     User,
-    UsersRound,
     PackageIcon,
     ShoppingCart,
     ReceiptIcon,
@@ -152,6 +151,7 @@ export function StoreLayoutClient({
                     pathname={pathname}
                     copyStoreCode={copyStoreCode}
                     isCopied={isCopied}
+                    storeSlug={store.slug}
                 />
             </aside>
 
@@ -191,6 +191,7 @@ export function StoreLayoutClient({
                                         pathname={pathname}
                                         copyStoreCode={copyStoreCode}
                                         isCopied={isCopied}
+                                        storeSlug={store.slug}
                                     />
                                 </SheetContent>
                             </Sheet>

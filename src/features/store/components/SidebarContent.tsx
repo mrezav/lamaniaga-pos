@@ -7,6 +7,7 @@ import {
     Check,
     Copy,
     LucideProps,
+    Settings,
 } from "lucide-react";
 import {
     Tooltip,
@@ -16,6 +17,7 @@ import {
 } from "@/components/ui/tooltip";
 import { StoreMemberRow, StoreRow } from "@/db/schema";
 import { ForwardRefExoticComponent, RefAttributes } from "react";
+import { Button } from "@/components/ui/button";
 
 interface MenuItems {
     name: string;
@@ -35,6 +37,7 @@ interface SidebarProps {
     copyStoreCode: () => void;
     isCopied: boolean;
     isMobile?: boolean; // prop tambahan untuk mendeteksi mode mobile
+    storeSlug: string;
 }
 
 export function SidebarContent({
@@ -47,9 +50,13 @@ export function SidebarContent({
     copyStoreCode,
     isCopied,
     isMobile = false,
+    storeSlug,
 }: SidebarProps) {
     // Jika di mobile, kita paksa sidebar selalu terbuka penuh (tidak collapsed)
     const collapsed = isMobile ? false : isSidebarCollapsed;
+    const settingsHref = `/stores/${storeSlug}/settings`;
+    const isSettingsActive =
+        pathname === settingsHref || pathname.startsWith(`${settingsHref}/`);
 
     return (
         <div className="flex flex-col h-full bg-[#0F172A] text-slate-300">
@@ -91,7 +98,7 @@ export function SidebarContent({
             </div>
 
             {/* Sidebar Middle Content: Navigation Links */}
-            <nav className="flex-1 px-3 py-6 space-y-1 overflow-y-auto">
+            <nav className="flex-1 px-3 py-6 space-y-1 overflow-y-auto no-scrollbar">
                 {collapsed && !isMobile && (
                     <div className="hidden md:flex justify-center mb-6">
                         <button
@@ -174,22 +181,61 @@ export function SidebarContent({
                 )}
             </nav>
 
-            {/* Sidebar Footer: Trademark */}
-            <div className="p-4 border-t border-[#1E293B] shrink-0 text-center flex flex-col items-center justify-center">
-                {!collapsed ? (
-                    <div className="space-y-1 animate-in fade-in duration-200">
-                        <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
-                            Trademark
-                        </p>
-                        <p className="text-xs text-slate-400 font-semibold font-mono">
-                            © 2026 Lamaniaga
-                        </p>
-                    </div>
-                ) : (
-                    <span className="text-xs font-black font-mono text-slate-600">
-                        L&apos;26
-                    </span>
-                )}
+            {/* Sidebar Footer: Settings & Trademark */}
+            <div className="flex flex-col p-4 border-t border-[#1E293B] shrink-0 gap-4">
+                <TooltipProvider delayDuration={100}>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Link
+                                href={settingsHref}
+                                className={`flex items-center gap-3 px-3 py-3 rounded-xl font-semibold text-sm transition-all duration-200 group ${
+                                    isSettingsActive
+                                        ? "bg-blue-600 text-white shadow-lg shadow-blue-500/10"
+                                        : "hover:bg-slate-800/50 hover:text-white text-slate-400"
+                                } ${collapsed ? "justify-center" : ""}`}
+                            >
+                                <Settings
+                                    className={`w-5 h-5 shrink-0 ${
+                                        isSettingsActive
+                                            ? "text-white"
+                                            : "text-slate-400 group-hover:text-white"
+                                    }`}
+                                />
+                                {!collapsed && (
+                                    <span className="animate-in fade-in duration-200">
+                                        Pengaturan
+                                    </span>
+                                )}
+                            </Link>
+                        </TooltipTrigger>
+                        {collapsed && (
+                            <TooltipContent
+                                side="right"
+                                className="bg-slate-900 text-white border-none ml-2"
+                            >
+                                <p>Pengaturan</p>
+                            </TooltipContent>
+                        )}
+                    </Tooltip>
+                </TooltipProvider>
+
+                {/* Trademark */}
+                <div className="text-center pt-2 border-t border-[#1E293B]/60">
+                    {!collapsed ? (
+                        <div className="space-y-1 animate-in fade-in duration-200">
+                            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                                Trademark
+                            </p>
+                            <p className="text-xs text-slate-400 font-semibold font-mono">
+                                © 2026 Lamaniaga
+                            </p>
+                        </div>
+                    ) : (
+                        <span className="text-[10px] font-black font-mono text-slate-600">
+                            L&apos;26
+                        </span>
+                    )}
+                </div>
             </div>
         </div>
     );

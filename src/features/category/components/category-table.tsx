@@ -98,13 +98,14 @@ export function CategoryTable({ storeSlug }: { storeSlug: string }) {
                 <div className="relative w-full sm:w-64">
                     <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                     <Input
+                        ref={inputRef}
                         placeholder="Cari nama kategori..."
                         value={search}
                         onChange={(e) => {
                             setSearch(e.target.value);
                             setPage(1);
                         }}
-                        className="pl-8 pr-8 h-8 text-xs rounded-lg border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30 w-full"
+                        className="pl-8 pr-8 h-8 text-sm rounded-xl w-full border-border bg-card text-foreground placeholder:text-muted-foreground focus-visible:ring-ring dark:bg-card dark:border-border"
                     />
                     {search && (
                         <button
@@ -143,7 +144,7 @@ export function CategoryTable({ storeSlug }: { storeSlug: string }) {
                             setPage(1);
                         }}
                     >
-                        <SelectTrigger className="w-full sm:w-36 h-8 text-xs rounded-lg border-slate-200 focus-visible:ring-slate-400 bg-slate-50/30">
+                        <SelectTrigger className="w-full sm:w-36 h-8 text-xs rounded-lg border-border bg-card text-foreground focus-visible:ring-ring dark:bg-card dark:border-border dark:hover:bg-muted">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="rounded-lg">

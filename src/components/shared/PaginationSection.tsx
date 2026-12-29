@@ -12,8 +12,8 @@ export default function PaginationSection({
     isLoading,
 }: PaginationSectionProps) {
     return (
-        <div className="flex items-center justify-between p-4 border-t bg-muted/20">
-            <span className="text-xs text-muted-foreground">
+        <div className="flex items-center justify-between p-4 border-t border-border bg-muted/30 dark:bg-muted/80">
+            <span className="text-xs font-medium">
                 Total: {pagination.totalItems}
             </span>
             <div className="flex items-center space-x-2">

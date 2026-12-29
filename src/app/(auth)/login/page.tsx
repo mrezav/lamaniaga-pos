@@ -43,12 +43,12 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="bg-white rounded-2xl shadow-xl p-8 border border-slate-100">
+        <div className="bg-card text-card-foreground rounded-2xl shadow-xl p-8 border border-border">
             <div className="mb-8 text-center">
-                <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-3xl font-bold text-foreground tracking-tight">
                     Selamat Datang
                 </h1>
-                <p className="text-slate-500 mt-2">
+                <p className="text-muted-foreground mt-2">
                     Masuk ke akun Anda untuk mengelola toko
                 </p>
             </div>
@@ -58,34 +58,34 @@ export default function LoginPage() {
                 className="space-y-6"
             >
                 <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-700">
+                    <label className="text-sm font-semibold text-foreground">
                         Email
                     </label>
                     <input
                         type="email"
                         {...form.register("email")}
-                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all bg-slate-50/50"
+                        className="w-full px-4 py-2.5 border border-input rounded-xl focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition-all bg-background text-foreground placeholder:text-muted-foreground"
                         placeholder="john@example.com"
                     />
                     {form.formState.errors.email && (
-                        <p className="text-sm text-red-500">
+                        <p className="text-sm text-destructive">
                             {form.formState.errors.email?.message}
                         </p>
                     )}
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-700">
+                    <label className="text-sm font-semibold text-foreground">
                         Password
                     </label>
                     <input
                         type="password"
                         {...form.register("password")}
-                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all bg-slate-50/50"
+                        className="w-full px-4 py-2.5 border border-input rounded-xl focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition-all bg-background text-foreground placeholder:text-muted-foreground"
                         placeholder="••••••••"
                     />
                     {form.formState.errors.password && (
-                        <p className="text-sm text-red-500">
+                        <p className="text-sm text-destructive">
                             {form.formState.errors.password?.message}
                         </p>
                     )}
@@ -93,7 +93,7 @@ export default function LoginPage() {
 
                 <Button
                     type="submit"
-                    className="w-full h-11 text-base font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 transition-colors"
+                    className="w-full h-11 text-base font-semibold rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-colors"
                     disabled={form.formState.isSubmitting}
                 >
                     {form.formState.isSubmitting ? (
@@ -104,12 +104,12 @@ export default function LoginPage() {
                 </Button>
             </form>
 
-            <div className="mt-8 pt-6 border-t border-slate-100 text-center">
-                <p className="text-sm text-slate-600">
+            <div className="mt-8 pt-6 border-t border-border text-center">
+                <p className="text-sm text-muted-foreground">
                     Belum punya akun?{" "}
                     <Link
                         href="/register"
-                        className="text-blue-600 font-semibold hover:underline decoration-2 underline-offset-4"
+                        className="text-blue-600 dark:text-blue-400 font-semibold hover:underline decoration-2 underline-offset-4"
                     >
                         Daftar di sini
                     </Link>

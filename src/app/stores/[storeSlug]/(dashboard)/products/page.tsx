@@ -20,13 +20,15 @@ export default async function ProductsPage({ params }: ProductsPageProps) {
     const settings = response.success ? response.data.settings : null;
 
     return (
-        <div className="bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/60 shadow-sm flex flex-col min-h-105 space-y-6 w-full">
-            <div className="flex flex-col pb-2 sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100">
+        /* CONTEXT PARENT PREMIUM: Menggunakan rounded-[2rem] & background putih bersih */
+        <div className="bg-card p-8 md:p-12 rounded-[2rem] border border-border shadow-sm flex flex-col min-h-105 space-y-6 w-full">
+            {/* TOP HEADER BAR: Judul & Deskripsi Halaman */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-5">
                 <div>
-                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
                         Daftar Produk
                     </h1>
-                    <p className="text-sm text-slate-500 mt-1">
+                    <p className="text-sm text-muted-foreground mt-1">
                         Kelola semua produk bertipe single ataupun variant.
                     </p>
                 </div>

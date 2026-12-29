@@ -49,6 +49,7 @@ import { ImageUploadField } from "./ImageUploadField";
 import { CURRENCY_OPTIONS, TIMEZONE_OPTIONS } from "@/types";
 import { useStoreSettingsMutations } from "../hooks/use-store-settings-mutation";
 import { toast } from "sonner";
+import { StorePreviewCard } from "./StorePreviewCard";
 
 interface StoreProfileTabProps {
     storeSlug: string;
@@ -144,7 +145,7 @@ export function StoreProfileTab({ storeSlug, data }: StoreProfileTabProps) {
                                 <div className="flex items-center gap-2">
                                     <IdCardIcon className="h-5 w-5 text-primary" />
                                     <CardTitle className="text-lg">
-                                        Identitas &amp; Kontak Cabang
+                                        Identitas Utama
                                     </CardTitle>
                                 </div>
                                 {isDirty && (
@@ -154,8 +155,7 @@ export function StoreProfileTab({ storeSlug, data }: StoreProfileTabProps) {
                                 )}
                             </div>
                             <CardDescription>
-                                Informasi dasar yang tampil pada header
-                                aplikasi, struk, dan daftar cabang.
+                                Informasi dasar dan kontak
                             </CardDescription>
                         </CardHeader>
 
@@ -167,7 +167,11 @@ export function StoreProfileTab({ storeSlug, data }: StoreProfileTabProps) {
                                         Nama Toko
                                     </span>
                                 </Label>
-                                <Input id="name" {...register("name")} />
+                                <Input
+                                    id="name"
+                                    {...register("name")}
+                                    className="text-sm"
+                                />
                                 {errors.name && (
                                     <p className="text-xs text-destructive">
                                         {errors.name.message}
@@ -186,6 +190,7 @@ export function StoreProfileTab({ storeSlug, data }: StoreProfileTabProps) {
                                     id="phoneNumber"
                                     placeholder="0812xxxxxxxx"
                                     {...register("phoneNumber")}
+                                    className="text-sm"
                                 />
                                 {errors.phoneNumber && (
                                     <p className="text-xs text-destructive">
@@ -296,8 +301,9 @@ export function StoreProfileTab({ storeSlug, data }: StoreProfileTabProps) {
                                 <Textarea
                                     id="address"
                                     rows={3}
-                                    placeholder="Jl. Contoh No. 123, Kota..."
+                                    placeholder="Jl. Simatupang No. 123, Kota..."
                                     {...register("address")}
+                                    className="text-sm"
                                 />
                                 {errors.address && (
                                     <p className="text-xs text-destructive">
@@ -408,97 +414,19 @@ export function StoreProfileTab({ storeSlug, data }: StoreProfileTabProps) {
                     </Card>
                 </div>
 
-                {/* Kolom Kanan (1/3): Kartu Preview Ringkas Cabang */}
-                <div className="space-y-6">
-                    <Card className="sticky top-6">
-                        <div className="relative h-28 w-full bg-muted">
-                            {watched.bannerUrl ? (
-                                <img
-                                    src={watched.bannerUrl}
-                                    alt="Banner toko"
-                                    className="h-full w-full object-cover"
-                                />
-                            ) : (
-                                <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                                    Preview Banner
-                                </div>
-                            )}
-                            <Badge
-                                variant={
-                                    watched.isActive ? "default" : "destructive"
-                                }
-                                className="absolute right-3 top-3"
-                            >
-                                {watched.isActive ? "Aktif" : "Nonaktif"}
-                            </Badge>
-                        </div>
-
-                        <CardContent className="pt-4">
-                            <div className="flex items-start gap-3">
-                                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border bg-background">
-                                    {watched.logoUrl ? (
-                                        <img
-                                            src={watched.logoUrl}
-                                            alt="Logo toko"
-                                            className="h-full w-full object-cover"
-                                        />
-                                    ) : (
-                                        <div className="flex h-full w-full items-center justify-center text-xs font-semibold">
-                                            POS
-                                        </div>
-                                    )}
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <p className="truncate font-semibold">
-                                        {watched.name || "Nama Toko"}
-                                    </p>
-                                    <p className="truncate font-mono text-xs text-muted-foreground">
-                                        {watched.phoneNumber}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="mt-4 space-y-2 border-t pt-3 text-xs text-muted-foreground">
-                                <div className="flex items-center gap-2">
-                                    <Globe className="h-3.5 w-3.5 shrink-0" />
-                                    <span>
-                                        {watched.timezone} (
-                                        {watched.currencyCode})
-                                    </span>
-                                </div>
-                                <p className="line-clamp-2">
-                                    {watched.address || "Alamat belum diisi"}
-                                </p>
-                                <div className="flex gap-2">
-                                    <Input
-                                        id="joinCode"
-                                        value={data.store.joinCode || "-"}
-                                        readOnly
-                                        className="bg-muted font-mono"
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={handleCopyCode}
-                                        disabled={!data.store.joinCode}
-                                    >
-                                        {copied ? (
-                                            <>
-                                                <Check className="mr-2 h-4 w-4 text-emerald-600" />
-                                                Tersalin
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Copy className="mr-2 h-4 w-4" />
-                                                Salin
-                                            </>
-                                        )}
-                                    </Button>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
+                <StorePreviewCard
+                    name={watched.name}
+                    phoneNumber={watched.phoneNumber}
+                    address={watched.address}
+                    bannerUrl={watched.bannerUrl}
+                    logoUrl={watched.logoUrl}
+                    isActive={watched.isActive}
+                    timezone={watched.timezone}
+                    currencyCode={watched.currencyCode}
+                    joinCode={data.store.joinCode}
+                    showJoinCode={true}
+                    className={`sticky top-6`}
+                ></StorePreviewCard>
             </div>
         </form>
     );

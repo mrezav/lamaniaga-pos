@@ -48,56 +48,47 @@ export function StoreSelector() {
                             onClick={() =>
                                 !isAnyLoading && handleSelectStore(store)
                             }
-                            className={`p-6 bg-white rounded-3xl border border-slate-100 shadow-sm transition-all duration-300 relative flex items-center justify-between group ${
+                            className={`group relative p-4 sm:p-5 bg-card text-card-foreground rounded-2xl sm:rounded-3xl border border-border shadow-sm transition-all duration-300 flex items-center justify-between gap-3 ${
                                 isAnyLoading
                                     ? "opacity-60 cursor-not-allowed"
-                                    : "cursor-pointer hover:shadow-lg hover:border-slate-200 hover:-translate-y-0.5"
+                                    : "cursor-pointer hover:shadow-xl hover:border-blue-500/40 dark:hover:border-blue-400/40 hover:-translate-y-0.5 active:scale-[0.99]"
                             }`}
                         >
-                            <div className="flex items-center gap-4 min-w-0">
+                            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
                                 {/* Logo / Initials */}
-                                <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400 ring-1 ring-blue-500/20 flex items-center justify-center shrink-0 overflow-hidden group-hover:scale-105 group-hover:bg-blue-500/15 transition-all duration-300">
                                     {store.logoUrl ? (
                                         <img
                                             src={store.logoUrl}
                                             alt={store.name}
-                                            className="w-full h-full object-cover rounded-2xl"
+                                            className="w-full h-full object-cover"
                                         />
                                     ) : (
-                                        <Store className="w-7 h-7" />
+                                        <Store className="w-6 h-6 sm:w-7 sm:h-7" />
                                     )}
                                 </div>
 
                                 <div className="space-y-1.5 min-w-0">
-                                    <h3 className="text-lg font-black text-slate-800 truncate group-hover:text-blue-600 transition-colors">
+                                    <h3 className="text-base sm:text-lg font-bold text-foreground truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                                         {store.name}
                                     </h3>
-                                    <div className="flex items-center gap-2">
-                                        {/* {isOwner ? (
-                                            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-blue-50 text-blue-600 border border-blue-100/50 rounded-md">
-                                                Pemilik Toko
-                                            </span>
-                                        ) : (
-                                            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-emerald-50 text-emerald-600 border border-emerald-100/50 rounded-md">
-                                                Staf Kasir
-                                            </span>
-                                        )}
-                                        <span className="text-xs text-slate-400 font-medium truncate font-mono">
-                                            /{store.slug}
-                                        </span> */}
-                                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-blue-50 text-blue-600 border border-blue-100/50 rounded-md">
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <span className="inline-flex items-center text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 ring-1 ring-inset ring-blue-500/20 rounded-full">
                                             {member.role}
+                                        </span>
+                                        <span className="text-xs text-muted-foreground font-mono truncate">
+                                            /{store.slug}
                                         </span>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Action Indicator */}
-                            <div className="shrink-0 pl-4">
+                            <div className="shrink-0 pl-2">
                                 {isLoading ? (
-                                    <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
+                                    <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600 dark:text-blue-400 animate-spin" />
                                 ) : (
-                                    <div className="w-9 h-9 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-500 transition-all">
+                                    <div className="w-9 h-9 rounded-full bg-muted border border-border flex items-center justify-center text-muted-foreground group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 dark:group-hover:bg-blue-500 dark:group-hover:border-blue-500 group-hover:translate-x-0.5 transition-all duration-300">
                                         <ArrowRight className="w-4 h-4" />
                                     </div>
                                 )}

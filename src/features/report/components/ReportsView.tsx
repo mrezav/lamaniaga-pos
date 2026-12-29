@@ -57,18 +57,7 @@ export function ReportsView({ storeSlug, settings }: ReportsViewProps) {
     };
 
     return (
-        <div className="flex min-h-105 w-full flex-col space-y-6 rounded-[2rem] border border-slate-200/60 bg-white p-8 shadow-sm md:p-12">
-            <div className="flex flex-col gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                        Laporan
-                    </h1>
-                    <p className="mt-1 text-sm text-slate-500">
-                        Pantau Seluruh Transaksi Bisnis Anda
-                    </p>
-                </div>
-            </div>
-
+        <div className="space-y-4 w-full">
             <div className="w-full space-y-6">
                 <ReportFilterBar
                     value={dateRange}

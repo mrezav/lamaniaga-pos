@@ -1,6 +1,5 @@
 "use server";
 
-import { verifyAuth } from "@/lib/auth";
 import { getStoreBySlug } from "@/lib/store";
 import { checkPermission } from "@/lib/permission";
 import { UserAction } from "@/types";
@@ -16,9 +15,8 @@ export async function getStoreSettings(
     storeSlug: string,
 ): Promise<StoreSettingsProps> {
     try {
-        await verifyAuth();
         const store = await getStoreBySlug(storeSlug);
-        await checkPermission(store.id, "store", UserAction.EDIT);
+        await checkPermission(store.id, "setting", UserAction.VIEW);
 
         const data = await findStoreAndSettingsByStoreId(store.id);
 
