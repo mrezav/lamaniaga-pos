@@ -7,6 +7,10 @@ import { Toaster } from "sonner";
 
 export const viewport: Viewport = {
     themeColor: "#09090b", // Samakan dengan theme_color di manifest.ts
+    width: "device-width",
+    initialScale: 1,
+    maximumScale: 1,
+    userScalable: false,
 };
 
 export const metadata: Metadata = {
