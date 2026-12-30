@@ -38,6 +38,7 @@ interface SidebarProps {
     isCopied: boolean;
     isMobile?: boolean; // prop tambahan untuk mendeteksi mode mobile
     storeSlug: string;
+    onItemClick?: () => void;
 }
 
 export function SidebarContent({
@@ -51,6 +52,7 @@ export function SidebarContent({
     isCopied,
     isMobile = false,
     storeSlug,
+    onItemClick,
 }: SidebarProps) {
     // Jika di mobile, kita paksa sidebar selalu terbuka penuh (tidak collapsed)
     const collapsed = isMobile ? false : isSidebarCollapsed;
@@ -120,6 +122,7 @@ export function SidebarContent({
                                 <TooltipTrigger asChild>
                                     <Link
                                         href={item.href}
+                                        onClick={onItemClick}
                                         className={`flex items-center gap-3 px-3 py-3 rounded-xl font-semibold text-sm transition-all duration-200 group ${
                                             isActive
                                                 ? "bg-blue-600 text-white shadow-lg shadow-blue-500/10"
@@ -188,6 +191,7 @@ export function SidebarContent({
                         <TooltipTrigger asChild>
                             <Link
                                 href={settingsHref}
+                                onClick={onItemClick}
                                 className={`flex items-center gap-3 px-3 py-3 rounded-xl font-semibold text-sm transition-all duration-200 group ${
                                     isSettingsActive
                                         ? "bg-blue-600 text-white shadow-lg shadow-blue-500/10"
