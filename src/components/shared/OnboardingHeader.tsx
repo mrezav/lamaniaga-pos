@@ -28,7 +28,15 @@ export function OnboardingHeader() {
             )}
         >
             <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-                <div className="flex items-center gap-2 pointer-events-auto">
+                {/* Logo kiri - menghilang saat scroll di mobile, tetap tampil di desktop */}
+                <div
+                    className={cn(
+                        "flex items-center gap-2 transition-all duration-300",
+                        scrolled
+                            ? "opacity-0 -translate-x-2 pointer-events-none lg:opacity-100 lg:translate-x-0 lg:pointer-events-auto"
+                            : "opacity-100 translate-x-0 pointer-events-auto",
+                    )}
+                >
                     <div
                         className={cn(
                             "relative w-40 sm:w-52 h-10 sm:h-12 rounded-lg overflow-hidden flex items-center justify-center transition-all duration-300 shrink-0",
@@ -46,7 +54,7 @@ export function OnboardingHeader() {
                     </div>
                 </div>
 
-                {/* Tombol kanan - ikut menghilang saat scroll */}
+                {/* Tombol kanan - ikut menghilang saat scroll di semua layar */}
                 <div
                     className={cn(
                         "flex items-center gap-4 transition-all duration-300",

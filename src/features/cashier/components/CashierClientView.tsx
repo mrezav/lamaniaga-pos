@@ -351,6 +351,7 @@ export default function CashierClientView({ storeSlug }: Props) {
                     <div className="bg-card rounded-xl border shadow-sm p-4 space-y-3">
                         <div className="bg-card rounded-xl border shadow-sm p-4 space-y-3">
                             <CartSummarySection
+                                currencyCode={currencyCode}
                                 subTotal={subTotal}
                                 effectiveDiscountPercent={
                                     effectiveDiscountPercent
@@ -462,6 +463,7 @@ export default function CashierClientView({ storeSlug }: Props) {
                         {/* 3. RINGKASAN HARGA (Satu wrapper saja, terkunci di bawah) */}
                         <div className="border-t pt-3 space-y-3 shrink-0 bg-background">
                             <CartSummarySection
+                                currencyCode={currencyCode}
                                 subTotal={subTotal}
                                 effectiveDiscountPercent={
                                     effectiveDiscountPercent

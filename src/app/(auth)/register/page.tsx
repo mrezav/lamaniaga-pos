@@ -48,12 +48,12 @@ export default function RegisterPage() {
     }
 
     return (
-        <div className="bg-white rounded-2xl shadow-xl p-8 border border-slate-100">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl dark:shadow-2xl p-8 border border-slate-100 dark:border-slate-800">
             <div className="mb-8 text-center">
-                <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                     Buat Akun
                 </h1>
-                <p className="text-slate-500 mt-2">
+                <p className="text-slate-500 dark:text-slate-400 mt-2">
                     Daftar untuk mulai mengelola toko Anda
                 </p>
             </div>
@@ -63,51 +63,51 @@ export default function RegisterPage() {
                 className="space-y-6"
             >
                 <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-700">
+                    <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                         Nama Lengkap
                     </label>
                     <input
                         type="text"
                         {...form.register("fullName")}
-                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all bg-slate-50/50"
+                        className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all bg-slate-50/50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                         placeholder="John Doe"
                     />
                     {form.formState.errors.fullName && (
-                        <p className="text-sm text-red-500">
+                        <p className="text-sm text-red-500 dark:text-red-400">
                             {form.formState.errors.fullName?.message}
                         </p>
                     )}
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-700">
+                    <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                         Email
                     </label>
                     <input
                         type="email"
                         {...form.register("email")}
-                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all bg-slate-50/50"
+                        className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all bg-slate-50/50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                         placeholder="john@example.com"
                     />
                     {form.formState.errors.email && (
-                        <p className="text-sm text-red-500">
+                        <p className="text-sm text-red-500 dark:text-red-400">
                             {form.formState.errors.email?.message}
                         </p>
                     )}
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-700">
+                    <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                         Password
                     </label>
                     <input
                         type="password"
                         {...form.register("password")}
-                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all bg-slate-50/50"
+                        className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all bg-slate-50/50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                         placeholder="••••••••"
                     />
                     {form.formState.errors.password && (
-                        <p className="text-sm text-red-500">
+                        <p className="text-sm text-red-500 dark:text-red-400">
                             {form.formState.errors.password?.message}
                         </p>
                     )}
@@ -115,7 +115,7 @@ export default function RegisterPage() {
 
                 <Button
                     type="submit"
-                    className="w-full h-11 text-base font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 transition-colors"
+                    className="w-full h-11 text-base font-semibold rounded-xl bg-blue-600 text-white hover:bg-blue-700 dark:hover:bg-blue-500 transition-colors"
                     disabled={form.formState.isSubmitting}
                 >
                     {form.formState.isSubmitting ? (
@@ -126,12 +126,12 @@ export default function RegisterPage() {
                 </Button>
             </form>
 
-            <div className="mt-8 pt-6 border-t border-slate-100 text-center">
-                <p className="text-sm text-slate-600">
+            <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 text-center">
+                <p className="text-sm text-slate-600 dark:text-slate-400">
                     Sudah punya akun?{" "}
                     <Link
                         href="/login"
-                        className="text-blue-600 font-semibold hover:underline decoration-2 underline-offset-4"
+                        className="text-blue-600 dark:text-blue-400 font-semibold hover:underline decoration-2 underline-offset-4"
                     >
                         Login di sini
                     </Link>
