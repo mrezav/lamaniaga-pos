@@ -172,115 +172,218 @@ export function CategoryTable({ storeSlug }: { storeSlug: string }) {
             </div>
 
             {/* DATA TABLE */}
-            <div className="border rounded-md bg-card min-h-[200px] flex flex-col justify-between">
+            <div className="rounded-xl border border-border/60 bg-card shadow-sm min-h-[380px] flex flex-col overflow-hidden">
                 {isLoading ? (
-                    <div className="flex flex-1 items-center justify-center p-8">
-                        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-muted-foreground">
+                        <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
+                        <span className="text-sm font-medium">
+                            Memuat data kategori...
+                        </span>
+                    </div>
+                ) : items.length === 0 ? (
+                    <div className="flex flex-1 flex-col items-center justify-center gap-2 p-10 text-center">
+                        <p className="text-sm font-semibold text-foreground">
+                            Tidak ada kategori ditemukan
+                        </p>
+                        <p className="text-xs text-muted-foreground max-w-xs">
+                            Coba ubah kata kunci pencarian atau tambahkan
+                            kategori baru.
+                        </p>
                     </div>
                 ) : (
-                    <Table>
-                        <TableHeader className="bg-blue-400 dark:bg-sky-500 font-bold">
-                            <TableRow>
-                                <TableHead className="w-1/12 text-center">
-                                    #
-                                </TableHead>
-                                <TableHead className="w-1/6">
-                                    Nama Kategori
-                                </TableHead>
-                                <TableHead className="w-1/6">Slug</TableHead>
-                                <TableHead>Deskripsi</TableHead>
-                                <TableHead className="w-1/6 text-center">
-                                    Aksi
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {items.length === 0 ? (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={3}
-                                        className="text-center py-8 text-muted-foreground"
-                                    >
-                                        Tidak ada kategori ditemukan.
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                items.map((cat, index) => (
-                                    <TableRow key={cat.id}>
-                                        <TableCell className="text-center">
-                                            {numberList(index)}
-                                        </TableCell>
-                                        <TableCell className="font-medium">
-                                            {cat.name}
-                                        </TableCell>
-                                        <TableCell className="font-medium">
-                                            {cat.slug}
-                                        </TableCell>
-                                        <TableCell className="text-muted-foreground">
-                                            {cat.description || "-"}
-                                        </TableCell>
-                                        <TableCell>
-                                            <Button
-                                                onClick={() =>
-                                                    handleEdit(cat.id)
+                    <div className="flex-1">
+                        {/* 1. MOBILE VIEW (< md): Card List rapi & terstruktur */}
+                        <div className="md:hidden p-3 space-y-3 bg-muted/20">
+                            {items.map((cat, index) => (
+                                <div
+                                    key={cat.id}
+                                    className="rounded-xl border border-border/70 bg-card shadow-sm overflow-hidden"
+                                >
+                                    {/* Header Card dengan aksen warna blue/sky senada dengan tabel */}
+                                    <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-blue-400 dark:bg-sky-500 text-white">
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <span className="inline-flex items-center justify-center h-5 min-w-[20px] px-1.5 rounded-md bg-white/20 text-[11px] font-bold tabular-nums">
+                                                {numberList(index)}
+                                            </span>
+                                            <h3 className="font-semibold text-sm truncate">
+                                                {cat.name}
+                                            </h3>
+                                        </div>
+                                    </div>
+
+                                    {/* Body Card: Info tersusun rapi dalam baris label - value */}
+                                    <div className="p-4 space-y-2.5 text-sm">
+                                        <div className="grid grid-cols-[80px_1fr] gap-2">
+                                            <span className="text-xs font-medium text-muted-foreground">
+                                                Slug
+                                            </span>
+                                            <span className="text-xs font-medium text-foreground truncate">
+                                                {cat.slug}
+                                            </span>
+                                        </div>
+
+                                        <div className="grid grid-cols-[80px_1fr] gap-2">
+                                            <span className="text-xs font-medium text-muted-foreground">
+                                                Deskripsi
+                                            </span>
+                                            <span className="text-xs text-muted-foreground leading-relaxed">
+                                                {cat.description || "-"}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* Footer Card: Tombol aksi sejajar & rapi */}
+                                    <div className="flex items-center justify-end gap-2 px-4 py-2.5 border-t border-border/50 bg-muted/20">
+                                        <Button
+                                            onClick={() => handleEdit(cat.id)}
+                                            variant="ghost"
+                                            size="sm"
+                                            className="rounded-lg bg-amber-400 hover:bg-amber-500 hover:cursor-pointer text-white hover:text-white h-8 px-3"
+                                        >
+                                            <Edit2 className="h-3.5 w-3.5 mr-1.5" />
+                                            Ubah
+                                        </Button>
+                                        <DeleteConfirmDialog
+                                            onConfirm={() =>
+                                                handleDelete(cat.id)
+                                            }
+                                            isDeleting={isDeleting}
+                                            title="Apakah anda yakin menghapus kategori"
+                                            description="Semua produk di dalamnya menjadi tanpa kategori"
+                                            triggerButton={
+                                                <Button
+                                                    className="rounded-lg bg-pink-600 hover:bg-pink-700 hover:cursor-pointer text-white hover:text-white h-8 px-3"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                >
+                                                    <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                                                    Hapus
+                                                </Button>
+                                            }
+                                        />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* 2. DESKTOP VIEW (>= md): Tabel dengan header blue/sky & tombol solid */}
+                        <div className="hidden md:block overflow-x-auto">
+                            <Table>
+                                <TableHeader className="bg-blue-400 dark:bg-sky-500">
+                                    <TableRow className="hover:bg-blue-400 dark:hover:bg-sky-500 border-b-0">
+                                        <TableHead className="w-12 text-center text-white font-semibold">
+                                            #
+                                        </TableHead>
+                                        <TableHead className="w-1/6 text-white font-semibold">
+                                            Nama Kategori
+                                        </TableHead>
+                                        <TableHead className="w-1/6 text-white font-semibold">
+                                            Slug
+                                        </TableHead>
+                                        <TableHead className="text-white font-semibold">
+                                            Deskripsi
+                                        </TableHead>
+                                        <TableHead className="w-56 text-center text-white font-semibold">
+                                            Aksi
+                                        </TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {items.map((cat, index) => (
+                                        <TableRow
+                                            key={cat.id}
+                                            className="transition-colors hover:bg-muted/40"
+                                        >
+                                            <TableCell className="text-center text-muted-foreground tabular-nums">
+                                                {numberList(index)}
+                                            </TableCell>
+                                            <TableCell className="font-medium text-foreground">
+                                                {cat.name}
+                                            </TableCell>
+                                            <TableCell className="font-medium text-muted-foreground">
+                                                {cat.slug}
+                                            </TableCell>
+                                            <TableCell
+                                                className="text-muted-foreground max-w-[280px] truncate"
+                                                title={
+                                                    cat.description || undefined
                                                 }
-                                                variant="ghost"
-                                                size="sm"
-                                                className="rounded-lg bg-amber-400 hover:bg-amber-500 hover:cursor-pointer text-white"
                                             >
-                                                <Edit2 className="h-4 w-4 mr-2" />
-                                                Ubah
-                                            </Button>
-                                            <DeleteConfirmDialog
-                                                onConfirm={() =>
-                                                    handleDelete(cat.id)
-                                                }
-                                                isDeleting={isDeleting}
-                                                title="Apakah anda yakin menghapus kategori"
-                                                description="Semua produk di dalamnya menjadi tanpa kategori"
-                                                triggerButton={
+                                                {cat.description || "-"}
+                                            </TableCell>
+                                            <TableCell className="text-center">
+                                                <div className="inline-flex items-center justify-center gap-2">
                                                     <Button
-                                                        className="rounded-lg bg-pink-600 hover:bg-pink-700 hover:cursor-pointer text-white"
+                                                        onClick={() =>
+                                                            handleEdit(cat.id)
+                                                        }
                                                         variant="ghost"
                                                         size="sm"
+                                                        className="rounded-lg bg-amber-400 hover:bg-amber-500 hover:cursor-pointer text-white hover:text-white"
                                                     >
-                                                        <Trash2 className="h-4 w-4 mr-2" />
-                                                        Hapus
+                                                        <Edit2 className="h-4 w-4 mr-2" />
+                                                        Ubah
                                                     </Button>
-                                                }
-                                            />
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
+                                                    <DeleteConfirmDialog
+                                                        onConfirm={() =>
+                                                            handleDelete(cat.id)
+                                                        }
+                                                        isDeleting={isDeleting}
+                                                        title="Apakah anda yakin menghapus kategori"
+                                                        description="Semua produk di dalamnya menjadi tanpa kategori"
+                                                        triggerButton={
+                                                            <Button
+                                                                className="rounded-lg bg-pink-600 hover:bg-pink-700 hover:cursor-pointer text-white hover:text-white"
+                                                                variant="ghost"
+                                                                size="sm"
+                                                            >
+                                                                <Trash2 className="h-4 w-4 mr-2" />
+                                                                Hapus
+                                                            </Button>
+                                                        }
+                                                    />
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </div>
+                    </div>
                 )}
 
                 {/* PAGINATION CONTROLS */}
-                <div className="flex items-center justify-between p-4 border-t bg-muted/20">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/60 bg-muted/20">
                     <span className="text-xs text-muted-foreground">
-                        Total: {pagination.totalItems} data
+                        Total{" "}
+                        <span className="font-semibold text-foreground tabular-nums">
+                            {pagination.totalItems}
+                        </span>{" "}
+                        data
                     </span>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center gap-2">
                         <Button
                             variant="outline"
-                            size="sm"
+                            size="icon"
+                            className="h-8 w-8 rounded-lg"
                             onClick={() => setPage((p) => p - 1)}
                             disabled={page <= 1 || isLoading}
+                            aria-label="Halaman sebelumnya"
                         >
                             <ChevronLeft className="h-4 w-4" />
                         </Button>
-                        <span className="text-xs font-medium">
+                        <span className="text-xs font-medium text-muted-foreground px-2 tabular-nums">
                             Hal {pagination.page} / {pagination.totalPages}
                         </span>
                         <Button
                             variant="outline"
-                            size="sm"
+                            size="icon"
+                            className="h-8 w-8 rounded-lg"
                             onClick={() => setPage((p) => p + 1)}
                             disabled={
                                 page >= pagination.totalPages || isLoading
                             }
+                            aria-label="Halaman berikutnya"
                         >
                             <ChevronRight className="h-4 w-4" />
                         </Button>

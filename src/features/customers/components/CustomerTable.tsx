@@ -158,121 +158,264 @@ export function CustomerTable({ storeSlug }: { storeSlug: string }) {
             </div>
 
             {/* DATA TABLE */}
-            <div className="border rounded-md bg-card min-h-[200px] flex flex-col justify-between">
+            <div className="rounded-xl border border-border/60 bg-card shadow-sm min-h-[380px] flex flex-col overflow-hidden">
                 {isLoading ? (
-                    <div className="flex flex-1 items-center justify-center p-8">
-                        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-muted-foreground">
+                        <Loader2 className="h-6 w-6 animate-spin text-sky-500" />
+                        <span className="text-sm font-medium">
+                            Memuat data pelanggan...
+                        </span>
+                    </div>
+                ) : items.length === 0 ? (
+                    <div className="flex flex-1 flex-col items-center justify-center gap-2 p-10 text-center">
+                        <p className="text-sm font-semibold text-foreground">
+                            Tidak ada pelanggan ditemukan
+                        </p>
+                        <p className="text-xs text-muted-foreground max-w-xs">
+                            Coba ubah kata kunci pencarian atau tambahkan
+                            pelanggan baru.
+                        </p>
                     </div>
                 ) : (
-                    <Table>
-                        <TableHeader className="bg-sky-400 dark:bg-sky-500">
-                            <TableRow>
-                                <TableHead className=" w-12 text-center">
-                                    #
-                                </TableHead>
-                                <TableHead>Nama Pelanggan</TableHead>
-                                <TableHead>No. Telepon</TableHead>
-                                <TableHead>Email</TableHead>
-                                <TableHead>Alamat</TableHead>
-                                <TableHead>Catatan</TableHead>
-                                <TableHead className="w-64 text-center">
-                                    Aksi
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {items.length === 0 ? (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={7}
-                                        className="text-center py-8 text-muted-foreground"
-                                    >
-                                        Tidak ada pelanggan ditemukan.
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                items.map((customer, index) => (
-                                    <TableRow key={customer.id}>
-                                        <TableCell className="text-center">
-                                            {numberList(index)}
-                                        </TableCell>
-                                        <TableCell className="font-medium">
-                                            {customer.name}
-                                        </TableCell>
-                                        <TableCell>
-                                            {customer.phone || "-"}
-                                        </TableCell>
-                                        <TableCell className="text-muted-foreground">
-                                            {customer.email || "-"}
-                                        </TableCell>
-                                        <TableCell className="text-muted-foreground max-w-[200px] truncate">
-                                            {customer.address || "-"}
-                                        </TableCell>
-                                        <TableCell className="text-muted-foreground max-w-[180px] truncate">
-                                            {customer.notes || "-"}
-                                        </TableCell>
-                                        <TableCell className="text-center space-x-2">
-                                            <Button
-                                                onClick={() =>
-                                                    handleEdit(customer.id)
+                    <div className="flex-1">
+                        {/* 1. MOBILE VIEW (< md): Card List yang lebih rapi & terstruktur */}
+                        <div className="md:hidden p-3 space-y-3 bg-muted/20">
+                            {items.map((customer, index) => (
+                                <div
+                                    key={customer.id}
+                                    className="rounded-xl border border-border/70 bg-card shadow-sm overflow-hidden"
+                                >
+                                    {/* Header Card dengan aksen warna sky senada dengan tabel */}
+                                    <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-sky-400 dark:bg-sky-500 text-white">
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <span className="inline-flex items-center justify-center h-5 min-w-[20px] px-1.5 rounded-md bg-white/20 text-[11px] font-bold tabular-nums">
+                                                {numberList(index)}
+                                            </span>
+                                            <h3 className="font-semibold text-sm truncate">
+                                                {customer.name}
+                                            </h3>
+                                        </div>
+                                    </div>
+
+                                    {/* Body Card: Info tersusun rapi dalam baris label - value */}
+                                    <div className="p-4 space-y-2.5 text-sm">
+                                        <div className="grid grid-cols-[90px_1fr] gap-2">
+                                            <span className="text-xs font-medium text-muted-foreground">
+                                                No. Telepon
+                                            </span>
+                                            <span className="text-xs font-medium text-foreground tabular-nums">
+                                                {customer.phone || "-"}
+                                            </span>
+                                        </div>
+
+                                        <div className="grid grid-cols-[90px_1fr] gap-2">
+                                            <span className="text-xs font-medium text-muted-foreground">
+                                                Email
+                                            </span>
+                                            <span className="text-xs text-foreground truncate">
+                                                {customer.email || "-"}
+                                            </span>
+                                        </div>
+
+                                        <div className="grid grid-cols-[90px_1fr] gap-2">
+                                            <span className="text-xs font-medium text-muted-foreground">
+                                                Alamat
+                                            </span>
+                                            <span className="text-xs text-foreground leading-relaxed">
+                                                {customer.address || "-"}
+                                            </span>
+                                        </div>
+
+                                        {customer.notes && (
+                                            <div className="grid grid-cols-[90px_1fr] gap-2 pt-2 border-t border-border/50">
+                                                <span className="text-xs font-medium text-muted-foreground">
+                                                    Catatan
+                                                </span>
+                                                <span className="text-xs text-muted-foreground leading-relaxed">
+                                                    {customer.notes}
+                                                </span>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Footer Card: Tombol aksi sejajar & rapi */}
+                                    <div className="flex items-center justify-end gap-2 px-4 py-2.5 border-t border-border/50 bg-muted/20">
+                                        <Button
+                                            onClick={() =>
+                                                handleEdit(customer.id)
+                                            }
+                                            variant="ghost"
+                                            size="sm"
+                                            className="rounded-lg bg-amber-400 hover:bg-amber-500 hover:cursor-pointer text-white hover:text-white h-8 px-3"
+                                        >
+                                            <Edit2 className="h-3.5 w-3.5 mr-1.5" />
+                                            Ubah
+                                        </Button>
+                                        <DeleteConfirmDialog
+                                            onConfirm={() =>
+                                                handleDelete(customer.id)
+                                            }
+                                            isDeleting={isDeletingCustomer}
+                                            title="Apakah anda yakin menghapus pelanggan?"
+                                            description="Data pelanggan ini akan dihapus secara permanen."
+                                            triggerButton={
+                                                <Button
+                                                    className="rounded-lg bg-pink-600 hover:bg-pink-700 hover:cursor-pointer text-white hover:text-white h-8 px-3"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                >
+                                                    <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                                                    Hapus
+                                                </Button>
+                                            }
+                                        />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* 2. DESKTOP VIEW (>= md): Tabel dengan header sky & tombol solid */}
+                        <div className="hidden md:block overflow-x-auto">
+                            <Table>
+                                <TableHeader className="bg-sky-400 dark:bg-sky-500">
+                                    <TableRow className="hover:bg-sky-400 dark:hover:bg-sky-500 border-b-0">
+                                        <TableHead className="w-12 text-center text-white font-semibold">
+                                            #
+                                        </TableHead>
+                                        <TableHead className="text-white font-semibold">
+                                            Nama Pelanggan
+                                        </TableHead>
+                                        <TableHead className="text-white font-semibold">
+                                            No. Telepon
+                                        </TableHead>
+                                        <TableHead className="text-white font-semibold">
+                                            Email
+                                        </TableHead>
+                                        <TableHead className="text-white font-semibold">
+                                            Alamat
+                                        </TableHead>
+                                        <TableHead className="text-white font-semibold">
+                                            Catatan
+                                        </TableHead>
+                                        <TableHead className="w-60 text-center text-white font-semibold">
+                                            Aksi
+                                        </TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {items.map((customer, index) => (
+                                        <TableRow
+                                            key={customer.id}
+                                            className="transition-colors hover:bg-muted/40"
+                                        >
+                                            <TableCell className="text-center text-muted-foreground tabular-nums">
+                                                {numberList(index)}
+                                            </TableCell>
+                                            <TableCell className="font-medium text-foreground">
+                                                {customer.name}
+                                            </TableCell>
+                                            <TableCell className="tabular-nums whitespace-nowrap">
+                                                {customer.phone || "-"}
+                                            </TableCell>
+                                            <TableCell className="text-muted-foreground max-w-[200px] truncate">
+                                                {customer.email || "-"}
+                                            </TableCell>
+                                            <TableCell
+                                                className="text-muted-foreground max-w-[200px] truncate"
+                                                title={
+                                                    customer.address ||
+                                                    undefined
                                                 }
-                                                variant="ghost"
-                                                size="sm"
-                                                className="rounded-lg bg-amber-400 hover:bg-amber-500 hover:cursor-pointer text-white"
                                             >
-                                                <Edit2 className="h-4 w-4 mr-2" />
-                                                Ubah
-                                            </Button>
-                                            <DeleteConfirmDialog
-                                                onConfirm={() =>
-                                                    handleDelete(customer.id)
+                                                {customer.address || "-"}
+                                            </TableCell>
+                                            <TableCell
+                                                className="text-muted-foreground max-w-[180px] truncate"
+                                                title={
+                                                    customer.notes || undefined
                                                 }
-                                                isDeleting={isDeletingCustomer}
-                                                title="Apakah anda yakin menghapus pelanggan?"
-                                                description="Data pelanggan ini akan dihapus secara permanen."
-                                                triggerButton={
+                                            >
+                                                {customer.notes || "-"}
+                                            </TableCell>
+                                            <TableCell className="text-center">
+                                                <div className="inline-flex items-center justify-center gap-2">
                                                     <Button
-                                                        className="rounded-lg bg-pink-600 hover:bg-pink-700 hover:cursor-pointer text-white"
+                                                        onClick={() =>
+                                                            handleEdit(
+                                                                customer.id,
+                                                            )
+                                                        }
                                                         variant="ghost"
                                                         size="sm"
+                                                        className="rounded-lg bg-amber-400 hover:bg-amber-500 hover:cursor-pointer text-white hover:text-white"
                                                     >
-                                                        <Trash2 className="h-4 w-4 mr-2" />
-                                                        Hapus
+                                                        <Edit2 className="h-4 w-4 mr-2" />
+                                                        Ubah
                                                     </Button>
-                                                }
-                                            />
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
+                                                    <DeleteConfirmDialog
+                                                        onConfirm={() =>
+                                                            handleDelete(
+                                                                customer.id,
+                                                            )
+                                                        }
+                                                        isDeleting={
+                                                            isDeletingCustomer
+                                                        }
+                                                        title="Apakah anda yakin menghapus pelanggan?"
+                                                        description="Data pelanggan ini akan dihapus secara permanen."
+                                                        triggerButton={
+                                                            <Button
+                                                                className="rounded-lg bg-pink-600 hover:bg-pink-700 hover:cursor-pointer text-white hover:text-white"
+                                                                variant="ghost"
+                                                                size="sm"
+                                                            >
+                                                                <Trash2 className="h-4 w-4 mr-2" />
+                                                                Hapus
+                                                            </Button>
+                                                        }
+                                                    />
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </div>
+                    </div>
                 )}
 
                 {/* PAGINATION CONTROLS */}
-                <div className="flex items-center justify-between p-4 border-t bg-muted/20">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/60 bg-muted/20">
                     <span className="text-xs text-muted-foreground">
-                        Total: {pagination.totalItems} data
+                        Total{" "}
+                        <span className="font-semibold text-foreground tabular-nums">
+                            {pagination.totalItems}
+                        </span>{" "}
+                        data
                     </span>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center gap-2">
                         <Button
                             variant="outline"
-                            size="sm"
+                            size="icon"
+                            className="h-8 w-8 rounded-lg"
                             onClick={() => setPage((p) => p - 1)}
                             disabled={page <= 1 || isLoading}
+                            aria-label="Halaman sebelumnya"
                         >
                             <ChevronLeft className="h-4 w-4" />
                         </Button>
-                        <span className="text-xs font-medium">
+                        <span className="text-xs font-medium text-muted-foreground px-2 tabular-nums">
                             page {pagination.page} / {pagination.totalPages}
                         </span>
                         <Button
                             variant="outline"
-                            size="sm"
+                            size="icon"
+                            className="h-8 w-8 rounded-lg"
                             onClick={() => setPage((p) => p + 1)}
                             disabled={
                                 page >= pagination.totalPages || isLoading
                             }
+                            aria-label="Halaman berikutnya"
                         >
                             <ChevronRight className="h-4 w-4" />
                         </Button>

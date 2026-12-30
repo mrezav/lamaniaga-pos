@@ -44,6 +44,7 @@ export function StoreLayoutClient({
     const { showToast } = useToastStore();
 
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); // <-- tambahkan ini
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const [isCopied, setIsCopied] = useState(false);
 
@@ -170,18 +171,19 @@ export function StoreLayoutClient({
                         {/* Hamburger Button menggunakan Shadcn UI Sheet */}
                         {/* Otomatis hanya dirender/muncul di layar HP (< md) */}
                         <div className="md:hidden">
-                            <Sheet>
+                            <Sheet
+                                open={isMobileMenuOpen}
+                                onOpenChange={setIsMobileMenuOpen}
+                            >
                                 <SheetTrigger asChild>
                                     <button className="p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors">
                                         <Menu className="w-6 h-6" />
                                     </button>
                                 </SheetTrigger>
-                                {/* SheetContent di-set p-0 dan bg-[#0F172A] agar matching dengan tema sidebar asli */}
                                 <SheetContent
                                     side="left"
                                     className="p-0 w-64 bg-[#0F172A] border-r border-[#1E293B]"
                                 >
-                                    {/* Di mobile view, paksa prop `isSidebarCollapsed` selalu bernilai false */}
                                     <SidebarContent
                                         isSidebarCollapsed={false}
                                         setIsSidebarCollapsed={() => {}}
@@ -192,6 +194,9 @@ export function StoreLayoutClient({
                                         copyStoreCode={copyStoreCode}
                                         isCopied={isCopied}
                                         storeSlug={store.slug}
+                                        onItemClick={() =>
+                                            setIsMobileMenuOpen(false)
+                                        }
                                     />
                                 </SheetContent>
                             </Sheet>
