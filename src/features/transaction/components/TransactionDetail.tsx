@@ -25,6 +25,8 @@ import InstallmentPaymentModal from "./InstallmentPaymentModal";
 import { usePaymentMutation, usePaymentRequest } from "../hooks/use-payment";
 import { useStoreSettings } from "@/features/store/hooks/use-store-settings";
 import { DEFAULT_CURRENCY } from "@/types";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function TransactionDetail({
     storeSlug,
@@ -60,7 +62,17 @@ export function TransactionDetail({
     // 2. EARLY RETURN UNTUK STATE LOADING
     // ==========================================
     if (isLoading) {
-        return <div>Memuat data transaksi...</div>; // Bisa diganti Skeleton Loader
+        return (
+            <Card className="w-full">
+                <CardHeader>
+                    <Skeleton className="h-4 w-2/3" />
+                    <Skeleton className="h-4 w-1/2" />
+                </CardHeader>
+                <CardContent>
+                    <Skeleton className="aspect-video w-full" />
+                </CardContent>
+            </Card>
+        );
     }
 
     // ==========================================

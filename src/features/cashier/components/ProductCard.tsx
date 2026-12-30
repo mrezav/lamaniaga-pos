@@ -10,7 +10,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ProductCardItem, ProductVariantItem } from "@/features/product/types";
-import { formatCurrency, formatIDR } from "@/utils";
+import { formatCurrency } from "@/utils";
 import { Card } from "@/components/ui/card";
 
 interface ProductCardProps {

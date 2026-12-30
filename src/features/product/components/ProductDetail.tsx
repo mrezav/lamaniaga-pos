@@ -34,6 +34,7 @@ import Link from "next/link";
 import { DeleteConfirmDialog } from "@/components/shared/DeleteConfirmDialog";
 import { useProductMutations } from "../hooks/use-product-mutations";
 import { formatDate, formatIDR, formatters, getErrorMessage } from "@/utils";
+import { toast } from "sonner";
 
 interface Props {
     productId: string;
@@ -46,8 +47,10 @@ export default function ProductDetail({ productId, storeSlug }: Props) {
     async function handleDelete(id: string) {
         try {
             await deleteProduct(id);
+            toast.error("Berhasil menghapus data!");
         } catch (err) {
             console.log("Error delete : ", getErrorMessage(err));
+            toast.error("Gagal menghapus data!");
         }
     }
     if (isLoading || !product) {
