@@ -24,6 +24,7 @@ import { ProfileRow, StoreMemberRow, StoreRow } from "@/db/schema";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { SidebarContent } from "./SidebarContent";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 interface StoreLayoutClientProps {
     children: React.ReactNode;
@@ -135,9 +136,9 @@ export function StoreLayoutClient({
     };
 
     return (
-        <div className="flex h-screen overflow-hidden bg-slate-50 font-sans w-full relative">
+        <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-slate-950 font-sans w-full relative">
             {/* 1. Desktop Sidebar Navigation */}
-            {/* Menambahkan utility 'hidden md:flex' agar hilang total di layar HP */}
+            {/* Sidebar sudah menggunakan tema gelap (#0F172A), jadi tetap konsisten di light maupun dark mode */}
             <aside
                 className={`fixed inset-y-0 left-0 z-20 hidden md:flex flex-col h-full bg-[#0F172A] border-r border-[#1E293B] transition-all duration-300 ${
                     isSidebarCollapsed ? "w-20" : "w-64"
@@ -157,26 +158,23 @@ export function StoreLayoutClient({
             </aside>
 
             {/* 2. Main Area: Topbar and Content Wrapper */}
-            {/* Mengubah padding kiri agar dinamis: 'pl-0' di mobile, dan menyesuaikan lebar sidebar di desktop ('md:pl-20' / 'md:pl-64') */}
             <div
                 className={`flex flex-col flex-1 h-full overflow-hidden transition-all duration-300 pl-0 ${
                     isSidebarCollapsed ? "md:pl-20" : "md:pl-64"
                 }`}
             >
                 {/* Topbar/Header */}
-                {/* Mengubah padding horisontal 'px-4 md:px-8' agar pas untuk layar kecil */}
-                <header className="flex items-center justify-between h-20 px-4 md:px-8 bg-white border-b border-slate-200 shrink-0">
+                <header className="flex items-center justify-between h-18 px-4 md:px-8 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0">
                     {/* Bagian Kiri Topbar: Tombol Hamburger Mobile + Judul Halaman */}
                     <div className="flex items-center gap-4">
                         {/* Hamburger Button menggunakan Shadcn UI Sheet */}
-                        {/* Otomatis hanya dirender/muncul di layar HP (< md) */}
                         <div className="md:hidden">
                             <Sheet
                                 open={isMobileMenuOpen}
                                 onOpenChange={setIsMobileMenuOpen}
                             >
                                 <SheetTrigger asChild>
-                                    <button className="p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors">
+                                    <button className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                                         <Menu className="w-6 h-6" />
                                     </button>
                                 </SheetTrigger>
@@ -203,22 +201,23 @@ export function StoreLayoutClient({
                         </div>
 
                         <div>
-                            <h2 className="text-base md:text-lg font-bold text-slate-800 capitalize tracking-tight truncate max-w-[180px] sm:max-w-none">
+                            <h2 className="text-base md:text-lg font-bold text-slate-800 dark:text-slate-100 capitalize tracking-tight truncate max-w-[180px] sm:max-w-none">
                                 {title}
                             </h2>
                         </div>
                     </div>
 
-                    {/* Bagian Kanan Topbar: Profil Dropdown */}
+                    {/* Bagian Kanan Topbar: Theme Toggle & Profil Dropdown */}
                     <div className="flex items-center gap-6">
+                        <ThemeToggle />
                         <div className="relative">
                             <button
                                 onClick={() =>
                                     setIsUserMenuOpen(!isUserMenuOpen)
                                 }
-                                className="flex items-center gap-2 md:gap-3 p-1.5 pr-2 md:pr-3 rounded-2xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-200"
+                                className="flex items-center gap-2 md:gap-3 p-1.5 pr-2 md:pr-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
                             >
-                                <div className="flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-xl bg-blue-50 text-blue-600 font-black shrink-0 border border-blue-100">
+                                <div className="flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-black shrink-0 border border-blue-100 dark:border-blue-900/50">
                                     {profile.avatarUrl ? (
                                         <img
                                             src={profile.avatarUrl}
@@ -229,7 +228,7 @@ export function StoreLayoutClient({
                                         <User className="w-4 h-4" />
                                     )}
                                 </div>
-                                <span className="hidden sm:inline font-bold text-sm text-slate-700 max-w-[120px] truncate">
+                                <span className="hidden sm:inline font-bold text-sm text-slate-700 dark:text-slate-200 max-w-[120px] truncate">
                                     {profile.fullName}
                                 </span>
                             </button>
@@ -241,12 +240,12 @@ export function StoreLayoutClient({
                                         className="fixed inset-0 z-30"
                                         onClick={() => setIsUserMenuOpen(false)}
                                     />
-                                    <div className="absolute right-0 mt-3 w-56 bg-white border border-slate-100 rounded-2xl shadow-xl shadow-slate-100/60 z-40 py-2 overflow-hidden animate-in fade-in slide-in-from-top-3 duration-200">
-                                        <div className="px-4 py-3 border-b border-slate-50">
-                                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                    <div className="absolute right-0 mt-3 w-56 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-xl shadow-slate-100/60 dark:shadow-black/40 z-40 py-2 overflow-hidden animate-in fade-in slide-in-from-top-3 duration-200">
+                                        <div className="px-4 py-3 border-b border-slate-50 dark:border-slate-800">
+                                            <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                                                 Nama Akun
                                             </p>
-                                            <p className="font-bold text-slate-700 text-sm truncate mt-0.5">
+                                            <p className="font-bold text-slate-700 dark:text-slate-200 text-sm truncate mt-0.5">
                                                 {profile.fullName}
                                             </p>
                                         </div>
@@ -255,7 +254,7 @@ export function StoreLayoutClient({
                                             asChild
                                             size="sm"
                                             variant="ghost"
-                                            className="flex items-center gap-3 w-full justify-start px-4 py-3 text-sm font-bold text-slate-800 hover:bg-blue-600 hover:text-white"
+                                            className="flex items-center gap-3 w-full justify-start px-4 py-3 text-sm font-bold text-slate-800 dark:text-slate-200 hover:bg-blue-600 dark:hover:bg-blue-600 hover:text-white"
                                         >
                                             <Link
                                                 href="/stores"
@@ -272,7 +271,7 @@ export function StoreLayoutClient({
                                             asChild
                                             size="sm"
                                             variant="ghost"
-                                            className="flex items-center gap-3 w-full justify-start px-4 py-3 text-sm text-slate-800 hover:bg-blue-600 hover:text-white"
+                                            className="flex items-center gap-3 w-full justify-start px-4 py-3 text-sm text-slate-800 dark:text-slate-200 hover:bg-blue-600 dark:hover:bg-blue-600 hover:text-white"
                                         >
                                             <Link
                                                 href={`/stores/${store.slug}/checkout`}
@@ -284,11 +283,12 @@ export function StoreLayoutClient({
                                                 <span>Kasir</span>
                                             </Link>
                                         </Button>
+
                                         <Button
                                             asChild
                                             size="sm"
                                             variant="ghost"
-                                            className="flex items-center gap-3 w-full justify-start px-4 py-3 text-sm text-slate-800 hover:bg-blue-600 hover:text-white"
+                                            className="flex items-center gap-3 w-full justify-start px-4 py-3 text-sm text-slate-800 dark:text-slate-200 hover:bg-blue-600 dark:hover:bg-blue-600 hover:text-white"
                                         >
                                             <Link
                                                 href={`/stores/${store.slug}/settings`}
@@ -306,9 +306,9 @@ export function StoreLayoutClient({
                                                 setIsUserMenuOpen(false);
                                                 handleLogout();
                                             }}
-                                            className="flex items-center gap-3 w-full px-4 py-3 text-sm text-red-600 hover:text-red-700 hover:bg-red-50/50 transition-colors font-bold border-t border-slate-50 text-left"
+                                            className="flex items-center gap-3 w-full px-4 py-3 text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50/50 dark:hover:bg-red-950/40 transition-colors font-bold border-t border-slate-50 dark:border-slate-800 text-left"
                                         >
-                                            <LogOut className="w-4 h-4 text-red-500" />
+                                            <LogOut className="w-4 h-4 text-red-500 dark:text-red-400" />
                                             <span>Keluar Akun</span>
                                         </button>
                                     </div>
@@ -319,8 +319,7 @@ export function StoreLayoutClient({
                 </header>
 
                 {/* Main Content Area */}
-                {/* Mengubah padding 'p-4 md:p-8' agar tidak terlalu sempit di layar HP */}
-                <main className="flex-1 overflow-y-auto bg-slate-50/60 p-4 md:p-8">
+                <main className="flex-1 overflow-y-auto bg-slate-50/60 dark:bg-slate-950 p-4 md:p-8">
                     <div className="max-w-7xl mx-auto">{children}</div>
                 </main>
             </div>

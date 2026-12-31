@@ -584,7 +584,7 @@ export function StoreInvoiceTaxTab({ data }: StoreInvoiceTaxTabProps) {
                                         <div className="flex justify-between text-muted-foreground">
                                             <span>
                                                 {w.taxName || "Pajak"} (
-                                                {w.taxRate || 0}% )
+                                                {w.taxRate || 0}%)
                                             </span>
                                             <span>
                                                 {formatIDR(

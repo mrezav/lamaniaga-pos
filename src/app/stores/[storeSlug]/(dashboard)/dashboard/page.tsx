@@ -243,43 +243,50 @@ export default async function StoreDashboardPage({
                 {quickMenus.map((menu, idx) => {
                     const IconComponent = menu.icon;
                     const isPrimary = menu.id == 1;
+
                     return (
                         <Link
                             key={menu.id ?? idx}
                             href={menu.href(storeSlug)}
-                            className="group block"
+                            className={`group block ${isPrimary ? "col-span-2 lg:col-span-1" : ""}`}
                         >
                             <div
-                                className={`h-full p-6 rounded-[2rem] border transition-all duration-300 flex flex-col justify-between relative overflow-hidden group-hover:-translate-y-1 ${
+                                className={`h-full p-6 rounded-[2rem] border transition-all duration-300 flex flex-col justify-between relative overflow-hidden group-hover:-translate-y-1.5 ${
                                     isPrimary
-                                        ? "bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950 border-slate-800 shadow-lg shadow-slate-900/20 hover:shadow-xl hover:shadow-teal-900/25"
-                                        : "bg-white border-slate-200/60 shadow-sm hover:shadow-md hover:border-slate-300/80"
+                                        ? "bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950 dark:from-teal-600 dark:via-teal-700 dark:to-emerald-900 border-teal-500/40 dark:border-teal-400/50 shadow-xl shadow-slate-900/20 dark:shadow-teal-950/50 ring-1 ring-teal-400/20 dark:ring-teal-300/30 hover:shadow-2xl hover:shadow-teal-500/25 dark:hover:shadow-teal-500/30"
+                                        : "bg-white dark:bg-slate-900/80 border-slate-200/70 dark:border-slate-800 shadow-sm dark:shadow-none hover:shadow-md dark:hover:shadow-black/30 hover:border-slate-300 dark:hover:border-slate-700"
                                 }`}
                             >
                                 {/* Efek Lingkaran Glow */}
                                 <div
-                                    className={`absolute -right-6 -top-6 w-28 h-28 rounded-full pointer-events-none transition-all duration-500 ${
+                                    className={`absolute -right-8 -top-8 w-32 h-32 rounded-full pointer-events-none transition-all duration-500 ${
                                         isPrimary
-                                            ? "bg-teal-400/20 blur-2xl opacity-100 group-hover:scale-125"
-                                            : "bg-slate-50 opacity-0 group-hover:opacity-100"
+                                            ? "bg-teal-400/25 dark:bg-white/15 blur-2xl opacity-100 group-hover:scale-125"
+                                            : "bg-slate-100/80 dark:bg-slate-800/60 blur-xl opacity-0 group-hover:opacity-100"
                                     }`}
                                 />
 
+                                {/* Dekorasi garis bawah halus khusus menu utama */}
+                                {isPrimary && (
+                                    <div className="absolute -left-10 -bottom-10 w-28 h-28 rounded-full bg-emerald-500/15 dark:bg-teal-300/15 blur-2xl pointer-events-none" />
+                                )}
+
                                 <div className="space-y-4 relative z-10">
-                                    {/* Baris Atas: Icon + Badge (khusus menu utama) */}
-                                    <div className="flex items-start justify-between">
+                                    {/* Baris Atas: Icon + Badge */}
+                                    <div className="flex items-start justify-between gap-2">
                                         <div
                                             className={`w-12 h-12 rounded-2xl flex items-center justify-center border shadow-sm transition-all duration-300 ${
                                                 isPrimary
-                                                    ? "bg-teal-500 text-white border-teal-400/50 shadow-teal-500/30 group-hover:scale-105"
-                                                    : `${menu.color} ${menu.hoverColor}`
+                                                    ? "bg-teal-500 dark:bg-white/20 text-white border-teal-400/60 dark:border-white/30 backdrop-blur-sm shadow-teal-500/30 dark:shadow-black/20 group-hover:scale-105 group-hover:rotate-3"
+                                                    : `${menu.color} ${menu.hoverColor} dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200`
                                             }`}
                                         >
                                             <IconComponent className="w-5 h-5" />
                                         </div>
 
                                         {isPrimary && (
-                                            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-400/30">
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-500/20 dark:bg-white/20 text-teal-300 dark:text-white border border-teal-400/30 dark:border-white/30 backdrop-blur-sm">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-teal-300 dark:bg-white animate-pulse" />
                                                 Utama
                                             </span>
                                         )}
@@ -291,16 +298,16 @@ export default async function StoreDashboardPage({
                                             className={`font-extrabold text-base tracking-tight flex items-center gap-1.5 ${
                                                 isPrimary
                                                     ? "text-white"
-                                                    : "text-slate-800"
+                                                    : "text-slate-800 dark:text-slate-100"
                                             }`}
                                         >
                                             {menu.name}
                                         </h4>
                                         <p
-                                            className={`text-xs font-semibold leading-relaxed ${
+                                            className={`text-xs font-medium leading-relaxed ${
                                                 isPrimary
-                                                    ? "text-slate-300"
-                                                    : "text-slate-400"
+                                                    ? "text-teal-50/85 dark:text-teal-50/90"
+                                                    : "text-slate-500 dark:text-slate-400"
                                             }`}
                                         >
                                             {menu.description}

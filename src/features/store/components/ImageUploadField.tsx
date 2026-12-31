@@ -1,3 +1,5 @@
+"use client";
+
 import { useRef, useState } from "react";
 import { useUploadStoreMedia } from "../hooks/use-upload-store-media";
 import { Check, Loader2, Upload, X } from "lucide-react";
@@ -111,8 +113,8 @@ export function ImageUploadField({
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                         />
 
-                        {/* Overlay aksi elegan saat hover */}
-                        <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/55 opacity-0 backdrop-blur-[1px] transition-opacity duration-200 group-hover:opacity-100">
+                        {/* Overlay aksi khusus Desktop (hover) */}
+                        <div className="absolute inset-0 hidden items-center justify-center gap-2 bg-black/55 opacity-0 backdrop-blur-[1px] transition-opacity duration-200 md:flex md:group-hover:opacity-100">
                             <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-slate-900 shadow-sm">
                                 <Upload className="h-3.5 w-3.5" />
                                 Ganti
@@ -149,6 +151,28 @@ export function ImageUploadField({
                     </div>
                 )}
             </div>
+
+            {/* Tombol aksi selalu terlihat di layar Mobile saat gambar sudah ada */}
+            {value && !isUploading && (
+                <div className="flex items-center gap-2 md:hidden">
+                    <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium text-foreground shadow-xs transition active:scale-[0.98] hover:bg-muted"
+                    >
+                        <Upload className="h-3.5 w-3.5" />
+                        Ganti
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => onChangeValue("")}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive transition active:scale-[0.98] hover:bg-destructive/15"
+                    >
+                        <X className="h-3.5 w-3.5" />
+                        Hapus
+                    </button>
+                </div>
+            )}
 
             {(uploadError || error) && (
                 <p className="text-xs font-medium text-destructive">

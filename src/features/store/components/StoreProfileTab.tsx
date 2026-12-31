@@ -136,7 +136,7 @@ export function StoreProfileTab({ storeSlug, data }: StoreProfileTabProps) {
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid gap-6 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
                 {/* Kolom Kiri (2/3): Identitas, Lokasi, Waktu & Status */}
                 <div className="space-y-6 lg:col-span-2">
                     <Card>
@@ -159,7 +159,7 @@ export function StoreProfileTab({ storeSlug, data }: StoreProfileTabProps) {
                             </CardDescription>
                         </CardHeader>
 
-                        <CardContent className="grid gap-4 sm:grid-cols-2">
+                        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="space-y-2">
                                 <Label htmlFor="name">
                                     <span className="inline-flex items-center gap-1.5">
@@ -170,7 +170,7 @@ export function StoreProfileTab({ storeSlug, data }: StoreProfileTabProps) {
                                 <Input
                                     id="name"
                                     {...register("name")}
-                                    className="text-sm"
+                                    className="text-xs"
                                 />
                                 {errors.name && (
                                     <p className="text-xs text-destructive">
@@ -193,7 +193,7 @@ export function StoreProfileTab({ storeSlug, data }: StoreProfileTabProps) {
                                     className="text-sm"
                                 />
                                 {errors.phoneNumber && (
-                                    <p className="text-xs text-destructive">
+                                    <p className="h-8 py-1 text-xs md:text-xs">
                                         {errors.phoneNumber.message}
                                     </p>
                                 )}
@@ -364,7 +364,7 @@ export function StoreProfileTab({ storeSlug, data }: StoreProfileTabProps) {
                             <div className="flex items-center gap-2">
                                 <ImageIcon className="h-5 w-5 text-primary" />
                                 <CardTitle className="text-lg">
-                                    Logo &amp; Banner Toko
+                                    Edit Logo &amp; Banner Toko
                                 </CardTitle>
                             </div>
                             <CardDescription>
@@ -414,19 +414,29 @@ export function StoreProfileTab({ storeSlug, data }: StoreProfileTabProps) {
                     </Card>
                 </div>
 
-                <StorePreviewCard
-                    name={watched.name}
-                    phoneNumber={watched.phoneNumber}
-                    address={watched.address}
-                    bannerUrl={watched.bannerUrl}
-                    logoUrl={watched.logoUrl}
-                    isActive={watched.isActive}
-                    timezone={watched.timezone}
-                    currencyCode={watched.currencyCode}
-                    joinCode={data.store.joinCode}
-                    showJoinCode={true}
-                    className={`sticky top-6`}
-                ></StorePreviewCard>
+                <div className="w-full min-w-0 space-y-3 lg:col-span-1 lg:sticky lg:top-6 self-start">
+                    <div className="flex items-center justify-between px-1">
+                        <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Preview Tampilan Toko
+                        </p>
+                        <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                            Live
+                        </span>
+                    </div>
+                    <StorePreviewCard
+                        name={watched.name}
+                        phoneNumber={watched.phoneNumber}
+                        address={watched.address}
+                        bannerUrl={watched.bannerUrl}
+                        logoUrl={watched.logoUrl}
+                        isActive={watched.isActive}
+                        timezone={watched.timezone}
+                        currencyCode={watched.currencyCode}
+                        joinCode={data.store.joinCode}
+                        showJoinCode={true}
+                        className="w-full"
+                    />
+                </div>
             </div>
         </form>
     );

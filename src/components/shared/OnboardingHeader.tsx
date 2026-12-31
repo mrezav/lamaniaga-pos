@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { LogoutButton } from "./LogoutButton";
 import Image from "next/image";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function OnboardingHeader() {
     const [scrolled, setScrolled] = useState(false);
@@ -63,6 +64,7 @@ export function OnboardingHeader() {
                             : "opacity-100 translate-x-0 pointer-events-auto",
                     )}
                 >
+                    <ThemeToggle />
                     <LogoutButton />
                 </div>
             </div>
